@@ -45,8 +45,8 @@ export async function getPublicContributor(idOrSlug) {
 /**
  * Fetch public organization profile and published references by slug
  */
-export async function getPublicOrganization(slug) {
-  const response = await api.get(`/public/organizations/${encodeURIComponent(slug)}`);
+export async function getPublicOrganization(slug, params = {}) {
+  const response = await api.get(`/public/organizations/${encodeURIComponent(slug)}`, { params });
   return response.data;
 }
 

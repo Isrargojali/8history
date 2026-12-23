@@ -185,7 +185,7 @@ router.delete("/:id", authMiddleware, async (req, res) => {
  */
 router.get("/:id", async (req, res) => {
   try {
-    const blog = await Blog.findById(req.params.id);
+    const blog = await Blog.findById(req.params.id).populate("author", "name");
 
     if (!blog) {
       return res.status(404).json({ error: "Blog not found" });

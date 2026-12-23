@@ -142,6 +142,7 @@ export default function NewArticle() {
       return;
     }
 
+    let articleId;
     try {
       setIsSubmitting(true);
       // 1. Create the article draft
@@ -156,7 +157,7 @@ export default function NewArticle() {
         publicBylineType: selectedOrgId ? "organization" : "contributor"
       });
 
-      const articleId = createRes.article?._id || createRes.article?.id;
+      articleId = createRes.article?._id || createRes.article?.id;
 
       // 2. Submit into editorial boundary
       const submitRes = await submitArticle(articleId);
@@ -164,6 +165,16 @@ export default function NewArticle() {
     } catch (err) {
       console.error("Submission failed:", err);
       const responseData = err.response?.data;
+      if (articleId) {
+        navigate(`/workspace/articles/${articleId}/edit`, {
+          replace: true,
+          state: {
+            submissionError: responseData?.error || "Could not confirm submission. Your article has been saved.",
+            submissionErrors: responseData?.errors || []
+          }
+        });
+        return;
+      }
       if (responseData?.errors) {
         setServerErrors(responseData.errors);
         setErrorMessage("Submission rejected. Please review the checklist requirements.");

@@ -1,318 +1,103 @@
-import React, { useEffect, useState, useContext } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { FiArrowRight, FiEdit3 } from "react-icons/fi";
 import { AuthContext } from "../../context/AuthContext";
 import { WorkspaceContext } from "../../context/WorkspaceContext";
 import { getMyArticles } from "../../features/articles/api/articleApi";
 import ArticleStatusBadge from "../../features/articles/components/ArticleStatusBadge";
-import {
-  FaPen,
-  FaFileAlt,
-  FaPaperPlane,
-  FaExclamationCircle,
-  FaCheckCircle,
-  FaPlus,
-  FaBook,
-  FaArrowRight,
-  FaBuilding,
-  FaUsers,
-  FaCheckDouble,
-  FaShieldAlt
-} from "react-icons/fa";
+import "../public/ReferenceHome.css";
+
+const dates = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
 
 export default function WorkspaceOverview() {
   const { user } = useContext(AuthContext);
-  const { activeWorkspace, organizations } = useContext(WorkspaceContext);
-  const isOrgWorkspace = activeWorkspace?.type === "organization" && Boolean(activeWorkspace?.orgId);
-  const currentOrg = isOrgWorkspace
-    ? organizations.find((o) => (o._id || o.id) === activeWorkspace.orgId)
-    : null;
-
-  const [loading, setLoading] = useState(true);
-  const [articles, setArticles] = useState([]);
-  const [counts, setCounts] = useState({
-    DRAFT: 0,
-    SUBMITTED: 0,
-    NEEDS_CHANGES: 0,
-    PUBLISHED: 0
-  });
-  const [error, setError] = useState(null);
+  const { activeWorkspace } = useContext(WorkspaceContext);
+  const orgId = activeWorkspace?.type === "organization" ? activeWorkspace.orgId : null;
+  const organization = activeWorkspace?.org;
+  const orgQuery = orgId ? "org=" + encodeURIComponent(orgId) : "";
+  const workspaceUrl = path => orgQuery ? path + "?" + orgQuery : path;
+  const listUrl = status => "/workspace/articles?status=" + status + (orgQuery ? "&" + orgQuery : "");
+  const [overview, setOverview] = useState(null);
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    async function loadOverview() {
-      try {
-        setLoading(true);
-        const params = { page: 1, pageSize: 5 };
-        if (isOrgWorkspace && activeWorkspace.orgId) {
-          params.organizationId = activeWorkspace.orgId;
-        }
-        const data = await getMyArticles(params);
-        setArticles(data.articles || []);
-        if (data.counts) {
-          setCounts(data.counts);
-        }
-      } catch (err) {
-        console.error("Failed to load articles:", err);
-        setError("Unable to load overview data. Please try again.");
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadOverview();
-  }, [isOrgWorkspace, activeWorkspace?.orgId]);
+    let active = true;
+    setOverview(null);
+    setError(false);
+    const params = { page: 1, pageSize: 5 };
+    if (orgId) params.organizationId = orgId;
+    getMyArticles(params).then(data => {
+      if (active) setOverview(data);
+    }).catch(() => {
+      if (active) setError(true);
+    });
+    return () => { active = false; };
+  }, [orgId, attempt]);
 
-  const metricCards = [
-    {
-      title: "Drafts",
-      count: counts.DRAFT,
-      description: "In progress, private to you",
-      icon: <FaFileAlt className="text-slate-600" />,
-      color: "border-slate-200 bg-white text-slate-900",
-      statusFilter: "draft"
-    },
-    {
-      title: "Submitted",
-      count: counts.SUBMITTED,
-      description: "Awaiting editorial check",
-      icon: <FaPaperPlane className="text-amber-600" />,
-      color: "border-amber-200 bg-amber-50/40 text-amber-900",
-      statusFilter: "submitted"
-    },
-    {
-      title: "Needs Attention",
-      count: counts.NEEDS_CHANGES,
-      description: "Editorial feedback pending",
-      icon: <FaExclamationCircle className="text-orange-600" />,
-      color: "border-orange-200 bg-orange-50/40 text-orange-900",
-      statusFilter: "needs_changes"
-    },
-    {
-      title: "Published",
-      count: counts.PUBLISHED,
-      description: "Live in regional reference catalog",
-      icon: <FaCheckCircle className="text-emerald-600" />,
-      color: "border-emerald-200 bg-emerald-50/40 text-emerald-900",
-      statusFilter: "published"
-    }
-  ];
-
-  return (
-    <div className="space-y-6">
-      {/* Welcome Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-2xl bg-white border border-[#D8E0EA] shadow-2xs">
-        <div>
-          {isOrgWorkspace ? (
-            <>
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-100 text-blue-800">
-                  {activeWorkspace.role || "Member"}
-                </span>
-                {currentOrg?.verificationStatus === "VERIFIED" && (
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 flex items-center gap-1">
-                    <FaShieldAlt className="text-[10px]" /> Verified Organization
-                  </span>
-                )}
-                {currentOrg?.verificationStatus === "PENDING" && (
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800">
-                    Verification Pending
-                  </span>
-                )}
-              </div>
-              <h1 className="text-2xl font-bold font-editorial text-slate-900 flex items-center gap-2">
-                <FaBuilding className="text-blue-600 shrink-0 text-xl" />
-                <span>{activeWorkspace.orgName} Workspace</span>
-              </h1>
-              <p className="text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
-                Institutional editorial desk for collaborative drafting, source checking, and publishing under the {activeWorkspace.orgName} byline.
-              </p>
-            </>
-          ) : (
-            <>
-              <h1 className="text-2xl font-bold font-editorial text-slate-900">
-                Welcome, {user?.name || "Contributor"}
-              </h1>
-              <p className="text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
-                Documenting the history, geography, languages, culture, and culinary traditions of Gilgit-Baltistan with verifiable evidence.
-              </p>
-            </>
-          )}
+  const count = status => overview ? (overview.counts?.[status] ?? 0) : "—";
+  return <div className="voices-home [overflow-wrap:anywhere]">
+    <header className="border-y border-[#d2ddd2] bg-[#edf4ee] px-5 py-6 sm:px-8 sm:py-9">
+      <div className="mx-auto flex max-w-4xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <span className="home-kicker">{orgId ? "Organization workspace" : "Contributor workspace"}</span>
+          <h1 className="mb-0!">{orgId ? organization?.name || "Organization" : "Your stories"}</h1>
+          <p className="mt-2 text-sm">{orgId ? [activeWorkspace.role,
+            organization?.verificationStatus === "VERIFIED" && "Verified organization",
+            organization?.verificationStatus === "PENDING" && "Verification pending"].filter(Boolean).join(" · ") : user?.name}</p>
         </div>
-
-        <div className="flex items-center gap-2.5">
-          {isOrgWorkspace && (
-            <Link
-              to="/workspace/team"
-              className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition shrink-0 cursor-pointer"
-            >
-              <FaUsers />
-              <span>Team</span>
-            </Link>
-          )}
-          <Link
-            to="/workspace/articles/new"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs shrink-0 cursor-pointer"
-          >
-            <FaPlus />
-            <span>New Article</span>
+        <div className="flex flex-wrap items-center gap-4">
+          <Link className="home-button min-h-12 w-full justify-center sm:w-auto" to={workspaceUrl("/workspace/articles/new")}>
+            <FiEdit3 aria-hidden="true" /> Write a story
           </Link>
+          {orgId && <Link className="text-sm text-[#004c41] underline" to={workspaceUrl("/workspace/team")}>View team</Link>}
         </div>
       </div>
-
-      {error && (
-        <div className="p-4 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
-          {error}
-        </div>
-      )}
-
-      {/* Operational Status Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {metricCards.map((card) => (
-          <Link
-            key={card.title}
-            to={`/workspace/articles?status=${card.statusFilter}`}
-            className={`p-5 rounded-xl border transition-all hover:shadow-xs hover:border-blue-400 block ${card.color}`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                {card.title}
+    </header>
+    <div className="mx-auto max-w-[calc(56rem+2.5rem)] px-5 py-6 sm:py-8">
+      <nav aria-label="Stories by status">
+        <div className="grid grid-cols-2 gap-3">
+          {[["DRAFT", "Drafts"], ["PUBLISHED", "Published stories"]].map(([status, label]) =>
+            <Link key={status} to={listUrl(status.toLowerCase())}
+              className="rounded-md border border-[#d2ddd2] bg-[#fffefa] p-4 sm:p-5 hover:border-[#004c41]">
+              <span className="flex items-center justify-between gap-2 text-sm font-semibold text-[#004c41]">
+                {label}<FiArrowRight className="shrink-0" aria-hidden="true" />
               </span>
-              <div className="p-2 rounded-lg bg-white shadow-2xs" aria-hidden="true">
-                {card.icon}
-              </div>
-            </div>
-            <div className="mt-3 text-3xl font-extrabold tracking-tight">
-              {loading ? "—" : card.count}
-            </div>
-            <div className="mt-1 text-xs text-slate-500">{card.description}</div>
-          </Link>
-        ))}
-      </div>
-
-      {/* Two Column Layout: Recent Articles & Editorial Guidance */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column: Recent Drafts */}
-        <div className="lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-slate-900">
-              Recent Articles & Drafts
-            </h2>
-            <Link
-              to="/workspace/articles"
-              className="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1"
-            >
-              <span>View all</span>
-              <FaArrowRight className="text-[10px]" />
-            </Link>
-          </div>
-
-          <div className="bg-white rounded-xl border border-[#D8E0EA] shadow-2xs divide-y divide-slate-100 overflow-hidden">
-            {loading ? (
-              <div className="p-8 text-center text-slate-400 text-sm">
-                Loading articles...
-              </div>
-            ) : articles.length === 0 ? (
-              <div className="p-8 text-center space-y-3">
-                <div className="w-12 h-12 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
-                  <FaBook />
-                </div>
-                <p className="text-sm font-semibold text-slate-700">No articles drafted yet</p>
-                <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                  Begin by contributing an article on a regional historical event, valley, language, or tradition.
-                </p>
-                <Link
-                  to="/workspace/articles/new"
-                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition"
-                >
-                  <FaPlus /> Start First Draft
-                </Link>
-              </div>
-            ) : (
-              articles.map((art) => {
-                const title = art.currentRevisionId?.title || art.slug || "Untitled Draft";
-                const categoryName = art.categoryId?.name || "General";
-                const sourceCount = art.currentRevisionId?.sources?.length || 0;
-                const isDraft = art.status === "DRAFT";
-
-                return (
-                  <div
-                    key={art._id}
-                    className="p-4 hover:bg-slate-50 transition flex items-center justify-between gap-4"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
-                          {categoryName}
-                        </span>
-                        <ArticleStatusBadge status={art.status} size="sm" />
-                      </div>
-
-                      <h3 className="text-sm font-bold text-slate-900 truncate">
-                        {title}
-                      </h3>
-
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        {sourceCount} {sourceCount === 1 ? "source" : "sources"} • Updated{" "}
-                        {art.updatedAt ? new Date(art.updatedAt).toLocaleDateString() : "recently"}
-                      </p>
-                    </div>
-
-                    <Link
-                      to={`/workspace/articles/${art._id}/edit`}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 transition ${
-                        isDraft
-                          ? "bg-blue-600 text-white hover:bg-blue-700 shadow-2xs"
-                          : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                      }`}
-                    >
-                      {isDraft ? "Continue writing" : "View status"}
-                    </Link>
-                  </div>
-                );
-              })
-            )}
-          </div>
+              <span className="mt-2 block font-editorial text-3xl leading-none">{count(status)}</span>
+            </Link>)}
         </div>
-
-        {/* Right Column: Editorial Standards Guide */}
-        <div className="space-y-4">
-          <h2 className="text-base font-bold text-slate-900">
-            Editorial Guidelines
-          </h2>
-
-          <div className="p-5 rounded-xl border border-slate-200 bg-white shadow-2xs space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-              <FaBook className="text-blue-600" />
-              <span>Reference Standards</span>
-            </div>
-
-            <ul className="text-xs text-slate-600 space-y-2.5">
-              <li className="flex items-start gap-2">
-                <span className="font-bold text-blue-600">•</span>
-                <span>
-                  <strong>Controlled Taxonomy:</strong> Each article must map cleanly to one of the 6 Gilgit-Baltistan categories.
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="font-bold text-blue-600">•</span>
-                <span>
-                  <strong>Two Source Minimum:</strong> To submit, provide at least two verifiable citations (web records, historical books, or oral/local testimonies).
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="font-bold text-blue-600">•</span>
-                <span>
-                  <strong>Oral Testimonies:</strong> Local custodian and elder accounts are welcomed and will undergo human review.
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="font-bold text-blue-600">•</span>
-                <span>
-                  <strong>Neutral Reference Tone:</strong> Write in encyclopedic style. Avoid marketing or unverified promotional language.
-                </span>
-              </li>
-            </ul>
-          </div>
+        <div className="mt-2 flex flex-wrap gap-x-5 text-sm text-[#004c41]">
+          <Link className="inline-flex min-h-11 items-center" to={listUrl("submitted")}>Submitted ({count("SUBMITTED")})</Link>
+          <Link className="inline-flex min-h-11 items-center" to={listUrl("needs_changes")}>Changes requested ({count("NEEDS_CHANGES")})</Link>
         </div>
-      </div>
+      </nav>
+      <section aria-labelledby="recent-stories" className="mt-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#d2ddd2] pb-3">
+          <h2 id="recent-stories">Recent stories</h2>
+          <Link className="text-sm text-[#004c41] underline underline-offset-4" to={workspaceUrl("/workspace/articles")}>View all stories</Link>
+        </div>
+        {error ? <div className="py-4"><p role="alert">Your stories couldn’t be loaded.</p>
+          <button className="mt-2 text-[#004c41] underline" onClick={() => setAttempt(attempt + 1)}>Try again</button></div>
+          : !overview ? <p role="status" className="py-4">Loading stories…</p>
+          : !overview.articles?.length ? <p className="py-5">Your first draft will appear here when you save it.</p>
+          : <ul className="divide-y divide-[#d2ddd2]">{overview.articles.map(article => (
+            <li key={article._id} className="py-4">
+              <div className="flex flex-wrap items-center gap-2 text-sm text-[#506274]">
+                <ArticleStatusBadge status={article.status} size="sm" />{article.categoryId?.name}
+              </div>
+              <h3 className="mt-2"><Link to={workspaceUrl(`/workspace/articles/${article._id}/edit`)}>
+                {article.currentRevisionId?.title || article.slug || "Untitled draft"}
+              </Link></h3>
+              <div className="mt-1 flex flex-wrap gap-x-4 text-sm text-[#506274]">
+                {Number.isFinite(Date.parse(article.updatedAt)) && <time dateTime={article.updatedAt}>Updated {dates.format(new Date(article.updatedAt))}</time>}
+                {article.status === "PUBLISHED" && article.slug && <Link className="text-[#004c41] underline" to={`/articles/${article.slug}`}>Read published story</Link>}
+              </div>
+            </li>))}</ul>}
+      </section>
+      <details className="mt-5 border-t border-[#d2ddd2] py-3 text-sm">
+        <summary className="w-fit cursor-pointer py-2 font-semibold text-[#004c41]">Submission guidelines</summary>
+        <p className="mt-1 max-w-[65ch]">Choose a category, write in a neutral tone, and include at least two verifiable sources. Documented oral testimony can be used as a source.</p>
+      </details>
     </div>
-  );
+  </div>;
 }

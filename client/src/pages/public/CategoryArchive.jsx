@@ -3,10 +3,10 @@
 import React, { useState, useEffect } from "react";
 import { useParams, Link, useSearchParams } from "react-router-dom";
 import { getPublicCategories, getPublicArticles } from "../../features/public/api/publicApi";
-import ArticleCard from "../../features/public/components/ArticleCard";
+import { getCoverImageUrl } from "../../utils/imageUrl";
 import SEO from "../../components/common/SEO";
 import Pagination from "../../components/common/Pagination";
-import { FaPenNib, FaBookOpen } from "react-icons/fa";
+import "./ReferenceHome.css";
 
 export default function CategoryArchive() {
   const { slug } = useParams();
@@ -16,14 +16,18 @@ export default function CategoryArchive() {
   const [articles, setArticles] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, total: 0, totalPages: 1 });
   const [loading, setLoading] = useState(true);
-  const [sortOrder, setSortOrder] = useState(searchParams.get("sort") || "newest");
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const sortOrder = searchParams.get("sort") === "recently-updated" ? "recently-updated" : "newest";
 
-  const currentPage = parseInt(searchParams.get("page") || "1", 10);
+  const currentPage = Math.max(1, parseInt(searchParams.get("page"), 10) || 1);
 
   useEffect(() => {
+    let active = true;
     async function loadCategoryData() {
       try {
         setLoading(true);
+        setError(false);
         const [cats, articleData] = await Promise.all([
           getPublicCategories(),
           getPublicArticles({
@@ -34,6 +38,7 @@ export default function CategoryArchive() {
           })
         ]);
 
+        if (!active) return;
         const currentCat = (cats || []).find((c) => c.slug === slug || c.key === slug);
         setCategory(currentCat || null);
 
@@ -41,18 +46,19 @@ export default function CategoryArchive() {
         if (articleData?.pagination) {
           setPagination(articleData.pagination);
         }
-      } catch (err) {
-        console.error("Failed to load category archive:", err);
+      } catch {
+        if (active) setError(true);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
 
     loadCategoryData();
-  }, [slug, currentPage, sortOrder]);
+    return () => { active = false; };
+  }, [slug, currentPage, sortOrder, attempt]);
 
   const handleSortChange = (newSort) => {
-    setSortOrder(newSort);
+
     const params = new URLSearchParams(searchParams);
     params.set("sort", newSort);
     params.set("page", "1");
@@ -64,36 +70,23 @@ export default function CategoryArchive() {
     const params = new URLSearchParams(searchParams);
     params.set("page", newPage.toString());
     setSearchParams(params);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo(0, 0);
   };
 
-  if (!loading && !category) {
-    return (
-      <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
-        <SEO
-          title="Category Not Found — 8bloggen"
-          description="The requested reference category does not exist."
-          noindex={true}
-          robots="noindex, nofollow"
-        />
-        <h1 className="font-serif text-2xl font-normal text-[var(--ink)]">
-          Category Not Found
-        </h1>
-        <p className="text-sm text-[var(--muted)]">
-          The category archive &ldquo;{slug}&rdquo; is not part of the controlled reference taxonomy.
-        </p>
-        <div className="pt-2">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-sm text-[var(--accent)] font-medium hover:underline"
-          >
-            &larr; Return to Reference Catalog
-          </Link>
-        </div>
+  if (loading || error || !category) {
+    return <div className="voices-home flex-1 px-5 py-12">
+      <div className="mx-auto max-w-[65ch]">
+        {loading ? <p role="status">Loading topic…</p> : error ? <>
+          <p role="alert">This topic could not be loaded.</p>
+          <button className="home-button mt-4" onClick={() => setAttempt(attempt + 1)}>Try again</button>
+        </> : <>
+          <SEO title="Topic not found" description="This topic could not be found." noindex />
+          <h1>Topic not found</h1>
+          <Link className="text-[#004c41] underline underline-offset-4" to="/#category-index">Browse topics</Link>
+        </>}
       </div>
-    );
+    </div>;
   }
-
   const categoryName = category?.name || slug?.replace("-", " ") || "Category Archive";
   const canonicalUrl =
     currentPage > 1
@@ -120,136 +113,60 @@ export default function CategoryArchive() {
   };
 
   return (
-    <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-16 space-y-8 sm:space-y-12 pb-24">
-      <SEO
-        title={`${categoryName} — 8bloggen Reference`}
-        description={
-          category?.description ||
-          `Explore verified reference articles on ${categoryName} in Gilgit-Baltistan with sources.`
-        }
-        canonicalUrl={canonicalUrl}
-        ogType="website"
-        jsonLd={jsonLd}
-      />
+    <div className="voices-home flex-1">
+      <SEO title={`${categoryName} — 8bloggen Reference`}
+        description={category.description || `Explore sourced articles about ${categoryName}.`}
+        canonicalUrl={canonicalUrl} ogType="website" jsonLd={jsonLd} />
 
-      {/* Breadcrumb Navigation */}
-      <nav aria-label="Breadcrumb" className="text-xs text-[var(--muted)] flex flex-wrap items-center gap-2">
-        <Link to="/" className="hover:text-[var(--ink)] hover:underline transition-colors">
-          Reference Catalog
-        </Link>
-        <span aria-hidden="true">&middot;</span>
-        <span className="text-[var(--ink)] font-medium">{categoryName}</span>
-      </nav>
-
-      {/* Category Header Card */}
-      <header className="p-6 sm:p-10 rounded-[4px] bg-white border border-[var(--line)] space-y-4 text-left shadow-none">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="editorial-eyebrow text-[var(--muted)]">
-            {category?.displayOrder ? `CATEGORY 0${category.displayOrder}` : "REFERENCE CATEGORY"}
-          </span>
-          <span className="text-xs font-mono text-[var(--muted)] bg-[var(--paper)] border border-[var(--line)] px-2.5 py-1 rounded-[4px]">
-            {pagination.total > 0
-              ? `${pagination.total} verified reference${pagination.total === 1 ? "" : "s"}`
-              : "Catalogue building"}
-          </span>
+      <header className="border-b border-[#d2ddd2] bg-[#edf4ee]">
+        <div className="mx-auto max-w-4xl px-5 py-7 sm:px-8 sm:py-10">
+          <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-2 text-sm text-[#004c41]">
+            <Link to="/">Home</Link><span aria-hidden="true">/</span><Link to="/#category-index">Topics</Link>
+          </nav>
+          <h1>{categoryName}</h1>
+          {category.description && <p className="max-w-[65ch]">{category.description}</p>}
         </div>
-
-        <h1 className="font-serif text-3xl sm:text-4xl lg:text-[2.65rem] font-normal text-[var(--ink)] tracking-tight">
-          {categoryName}
-        </h1>
-
-        {category?.description && (
-          <p className="text-base text-[var(--muted)] max-w-3xl leading-relaxed">
-            {category.description}
-          </p>
-        )}
-
-        {/* Sort Controls (shown when multiple references exist) */}
-        {pagination.total > 1 && (
-          <div className="pt-4 border-t border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <span className="text-[var(--muted)]">Sort references:</span>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => handleSortChange("newest")}
-                className={`px-3 py-1.5 rounded-[4px] text-xs font-medium transition cursor-pointer ${
-                  sortOrder === "newest"
-                    ? "bg-[var(--ink)] text-[var(--paper)]"
-                    : "bg-[var(--paper)] text-[var(--ink)] border border-[var(--line)] hover:bg-white"
-                }`}
-              >
-                Newest Additions
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSortChange("recently-updated")}
-                className={`px-3 py-1.5 rounded-[4px] text-xs font-medium transition cursor-pointer ${
-                  sortOrder === "recently-updated"
-                    ? "bg-[var(--ink)] text-[var(--paper)]"
-                    : "bg-[var(--paper)] text-[var(--ink)] border border-[var(--line)] hover:bg-white"
-                }`}
-              >
-                Recently Updated
-              </button>
-            </div>
-          </div>
-        )}
       </header>
 
-      {/* Articles Feed */}
-      {loading ? (
-        <div className="p-16 text-center text-sm text-[var(--muted)] font-mono">
-          Loading {categoryName} references&hellip;
+      <section aria-label="Reference articles" className="mx-auto w-full max-w-4xl px-5 py-6 sm:px-8 sm:py-9">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#d2ddd2] pb-4">
+          <p className="text-sm">{pagination.total} reference {pagination.total === 1 ? "article" : "articles"}</p>
+          {pagination.total > 1 && <label className="flex items-center gap-2 text-sm">
+            Sort by
+            <select value={sortOrder} onChange={event => handleSortChange(event.target.value)}
+              className="min-h-11 rounded-md border border-[#d2ddd2] bg-white px-3 text-[#004c41]">
+              <option value="newest">Newest first</option>
+              <option value="recently-updated">Recently updated</option>
+            </select>
+          </label>}
         </div>
-      ) : articles.length === 0 ? (
-        /* Dignified Empty State (Part A6 compliance) */
-        <div className="p-10 sm:p-14 rounded-[4px] bg-white border border-[var(--line)] text-center space-y-4 max-w-xl mx-auto shadow-none">
-          <span className="editorial-eyebrow text-[var(--muted)] block">
-            CATALOGUE BUILDING &middot; FIRST ENTRIES IN REVIEW
-          </span>
-          <h2 className="font-serif text-2xl font-normal text-[var(--ink)]">
-            No published references in this category yet.
-          </h2>
-          <p className="text-sm text-[var(--muted)] leading-relaxed max-w-md mx-auto">
-            Topics in {categoryName} are currently undergoing primary source verification and editorial review.
-          </p>
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link
-              to="/workspace/articles/new"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[var(--ink)] hover:bg-[#1a2c47] text-[var(--paper)] rounded-[4px] text-xs font-medium transition cursor-pointer"
-            >
-              <FaPenNib className="text-[11px]" aria-hidden="true" />
-              <span>Contribute a reference</span>
-            </Link>
-            <Link
-              to="/"
-              className="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 text-xs text-[var(--ink)] hover:underline font-medium"
-            >
-              &larr; Return to catalog
-            </Link>
+        {articles.length ? (
+          <ul className="divide-y divide-[#d2ddd2]">
+            {articles.map(article => {
+              const image = getCoverImageUrl(article.coverImage, true);
+              const author = article.publicBylineType === "organization" ? article.organization?.name : article.contributor?.name;
+              return <li key={article._id} className="py-5 sm:py-6">
+                <article className="flex items-start gap-4">
+                  <div className="min-w-0 flex-1">
+                    <h2><Link className="block w-fit text-[clamp(23px,3vw,30px)]" to={`/articles/${article.slug}`}>{article.title}</Link></h2>
+                    {article.summary && <p className="mt-1 max-w-[65ch] line-clamp-2">{article.summary}</p>}
+                    <small className="mt-2 block">{[author, article.sourceCount > 0 &&
+                      `${article.sourceCount} cited ${article.sourceCount === 1 ? "source" : "sources"}`].filter(Boolean).join(" · ")}</small>
+                  </div>
+                  {image && <img src={image} alt="" loading="lazy" className="size-16 shrink-0 rounded-md object-cover sm:size-24" />}
+                </article>
+              </li>;
+            })}
+          </ul>
+        ) : <div className="py-7">
+          <p>{pagination.total ? "No articles on this page." : "No reference articles have been published in this topic yet."}</p>
+          <div className="mt-4 flex flex-wrap items-center gap-5">
+            <Link className="home-button" to="/workspace/articles/new">Contribute a reference</Link>
+            <Link className="text-sm text-[#004c41] underline underline-offset-4" to="/#category-index">Browse topics</Link>
           </div>
-        </div>
-      ) : (
-        /* Populated References Feed */
-        <div className="space-y-8">
-          <div className="bg-white border border-[var(--line)] rounded-[4px] p-6 sm:p-8 divide-y divide-[var(--line)] shadow-none">
-            {articles.map((art) => (
-              <ArticleCard key={art._id} article={art} variant="list" />
-            ))}
-          </div>
-
-          {/* Pagination Controls */}
-          {pagination.totalPages > 1 && (
-            <Pagination
-              page={pagination.page}
-              totalPages={pagination.totalPages}
-              total={pagination.total}
-              itemLabel="references"
-              onPageChange={handlePageChange}
-            />
-          )}
-        </div>
-      )}
+        </div>}
+        <Pagination {...pagination} itemLabel="articles" onPageChange={handlePageChange} />
+      </section>
     </div>
   );
 }

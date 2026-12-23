@@ -9,14 +9,9 @@ import AdSlot from "../../components/common/AdSlot";
 import { sanitizeRichHtml } from "../../utils/sanitizeHtml";
 import { resolveImageUrl } from "../../utils/imageUrl";
 import {
-  FaCheckCircle,
   FaUserCircle,
-  FaExternalLinkAlt,
   FaMicrophone,
-  FaClock,
-  FaArrowLeft,
-  FaBuilding,
-  FaShieldAlt
+  FaArrowLeft
 } from "react-icons/fa";
 
 export default function ArticleReader() {
@@ -27,13 +22,15 @@ export default function ArticleReader() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    let active = true;
     async function loadArticle() {
       try {
         setLoading(true);
         setError(null);
         const data = await getPublicArticleBySlug(slug);
-        setArticle(data);
+        if (active) setArticle(data);
       } catch (err) {
+        if (!active) return;
         console.error("Failed to load reference article:", err);
         setError(
           err.response?.status === 404
@@ -41,18 +38,25 @@ export default function ArticleReader() {
             : "Failed to load reference article. Please try again."
         );
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
 
     loadArticle();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!window.location.hash) window.scrollTo(0, 0);
+    return () => { active = false; };
   }, [slug]);
+
+  useEffect(() => {
+    if (!loading && article && window.location.hash === "#sources") {
+      document.getElementById("sources")?.focus();
+    }
+  }, [article, loading]);
 
   if (loading) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-20 text-center text-xs text-[#667085]">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-600 mx-auto mb-3"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#004c41] mx-auto mb-3"></div>
         Loading reference documentation...
       </div>
     );
@@ -67,7 +71,7 @@ export default function ArticleReader() {
           noindex={true}
           robots="noindex, nofollow"
         />
-        <h1 className="font-serif text-2xl font-bold text-[#152033]">
+        <h1 className="font-editorial text-2xl font-semibold text-[#152033]">
           Article Not Found
         </h1>
         <p className="text-xs text-[#667085] leading-relaxed">
@@ -76,7 +80,7 @@ export default function ArticleReader() {
         <div className="pt-2">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs text-blue-700 font-bold hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs text-[#004c41] font-bold hover:underline"
           >
             <FaArrowLeft className="text-[10px]" />
             <span>Return to Reference Catalog</span>
@@ -180,7 +184,7 @@ export default function ArticleReader() {
     : null;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12 pb-24">
+    <div className="bg-[#faf8f0] text-[#172630] px-5 py-8 sm:py-14 space-y-7 [overflow-wrap:anywhere]">
       <SEO
         title={revision.title}
         description={article.seo?.metaDescription || revision.summary}
@@ -194,149 +198,34 @@ export default function ArticleReader() {
         jsonLd={jsonLd}
       />
 
-      {/* Breadcrumb Navigation */}
-      <nav aria-label="Breadcrumb" className="text-xs text-[#667085] flex flex-wrap items-center gap-2 max-w-3xl mx-auto">
-        <Link to="/" className="hover:text-blue-700 transition">
-          Reference Home
-        </Link>
-        <span>/</span>
-        <Link to={`/category/${category?.slug || "places"}`} className="hover:text-blue-700 transition">
-          {category?.name || "Reference"}
-        </Link>
-        <span>/</span>
-        <span className="text-[#152033] font-medium truncate max-w-[180px] sm:max-w-xs">
-          {revision.title}
-        </span>
+      <nav aria-label="Breadcrumb" className="mx-auto max-w-[65ch] flex flex-wrap items-center gap-2 text-sm text-[#004c41]">
+        <Link to="/" className="hover:underline">Home</Link>
+        {category?.slug && <><span aria-hidden="true">/</span>
+          <Link className="hover:underline" to={`/category/${category.slug}`}>{category.name}</Link></>}
       </nav>
-
-      {/* Main Semantic Article Container (680–760px centered reading width) */}
-      <article className="max-w-3xl mx-auto space-y-8">
-        {/* Article Header */}
-        <header className="space-y-4 border-b border-[#D8E0EA] pb-6">
-          {/* Category Eyebrow & Verification Badges */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Link
-              to={`/category/${category?.slug || "places"}`}
-              className="text-xs font-mono uppercase tracking-widest font-bold text-blue-700 hover:underline"
-            >
-              {category?.name || "General Reference"}
-            </Link>
-
-            <div className="flex items-center gap-2 flex-wrap">
-              {article.hasOralSources && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-900 border border-amber-200">
-                  <FaMicrophone className="text-[10px]" />
-                  <span>Includes Oral Source</span>
-                </span>
-              )}
-
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200">
-                <FaCheckCircle className="text-emerald-600 text-xs" />
-                <span>Sources verified</span>
-              </span>
-            </div>
+      <article className="mx-auto max-w-[65ch] space-y-7">
+        <header className="border-b border-[#d2ddd2] pb-5">
+          <span className="text-xs font-semibold text-[#004c41]">Reference article</span>
+          <h1 className="mt-2 font-editorial text-4xl sm:text-5xl leading-tight tracking-tight">{revision.title}</h1>
+          {revision.summary && <p className="mt-3 text-base sm:text-lg leading-relaxed text-[#506274]">{revision.summary}</p>}
+          <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-[#506274]">
+            {isOrgByline && <span>Published by <Link className="text-[#004c41] hover:underline" to={`/organizations/${organization.slug}`}>{organization.name}</Link>
+              {(article.byline?.isVerifiedOrg || organization.verificationStatus === "VERIFIED") && " · Verified organization"}</span>}
+            {contributor?.name && <span>By {authorId ? <Link className="text-[#004c41] hover:underline" to={`/contributors/${authorId}`}>{contributor.name}</Link> : contributor.name}</span>}
+            <time dateTime={article.publishedAt}>{publishedDateFormatted}</time>
+            {updatedDateFormatted && updatedDateFormatted !== publishedDateFormatted &&
+              <span>Updated <time dateTime={article.lastPublicUpdateAt}>{updatedDateFormatted}</time></span>}
+            {revision.revisionNumber && <span>Revision {revision.revisionNumber}</span>}
           </div>
-
-          {/* Single H1 Title */}
-          <h1 className="font-serif text-2xl sm:text-4xl lg:text-5xl font-bold text-[#152033] tracking-tight leading-tight [text-wrap:balance] break-words">
-            {revision.title}
-          </h1>
-
-          {/* Dek / Summary */}
-          {revision.summary && (
-            <p className="text-base sm:text-lg text-[#667085] leading-relaxed font-sans font-normal pt-1">
-              {revision.summary}
-            </p>
-          )}
-
-          {/* Byline and Dates */}
-          <div className="pt-3 flex flex-wrap items-center justify-between gap-4 text-xs text-[#667085]">
-            {article.byline?.type === "organization" && (article.organization || article.byline?.slug) ? (
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 shrink-0">
-                  <FaBuilding className="text-sm" aria-hidden="true" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-slate-500 text-[10px] uppercase font-mono">Published by</span>
-                    <Link
-                      to={`/organizations/${article.organization?.slug || article.byline.slug}`}
-                      className="font-bold text-[#152033] hover:text-blue-700 hover:underline"
-                    >
-                      {article.organization?.name || article.byline.name}
-                    </Link>
-                    {(article.byline.isVerifiedOrg || article.organization?.verificationStatus === "VERIFIED") && (
-                      <span
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"
-                        title="8bloggen has confirmed that this profile represents the named organization."
-                      >
-                        <FaShieldAlt className="text-[9px]" />
-                        <span>Verified organization</span>
-                      </span>
-                    )}
-                  </div>
-                  {/* Subtle secondary contributor attribution per Part 28 */}
-                  <div className="text-[11px] text-slate-500 mt-0.5">
-                    Written by{" "}
-                    {authorId ? (
-                      <Link
-                        to={`/contributors/${authorId}`}
-                        className="font-medium text-slate-700 hover:text-blue-700 hover:underline"
-                      >
-                        {authorName}
-                      </Link>
-                    ) : (
-                      <span className="font-medium text-slate-700">{authorName}</span>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2.5">
-                {contributor?.avatar ? (
-                  <img
-                    src={contributor.avatar}
-                    alt={authorName}
-                    className="w-7 h-7 rounded-full object-cover border border-slate-200"
-                  />
-                ) : (
-                  <FaUserCircle className="text-slate-400 text-xl" />
-                )}
-                <div>
-                  <span className="block text-slate-500 text-[10px] uppercase font-mono">Documented by</span>
-                  {authorId ? (
-                    <Link
-                      to={`/contributors/${authorId}`}
-                      className="font-bold text-[#152033] hover:text-blue-700 hover:underline"
-                    >
-                      {authorName}
-                    </Link>
-                  ) : (
-                    <span className="font-bold text-[#152033]">{authorName}</span>
-                  )}
-                </div>
-              </div>
-            )}
-
-            <div className="flex items-center gap-3 font-mono text-[11px] text-slate-500">
-              <span title={`Published on ${article.publishedAt}`}>Published {publishedDateFormatted}</span>
-              {updatedDateFormatted && updatedDateFormatted !== publishedDateFormatted && (
-                <>
-                  <span>&bull;</span>
-                  <span title={`Last revised on ${article.lastPublicUpdateAt}`}>
-                    Updated {updatedDateFormatted}
-                  </span>
-                </>
-              )}
-              <span>&bull;</span>
-              <span>Rev #{revision.revisionNumber}</span>
-            </div>
-          </div>
+          <a href="#sources" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[#004c41] underline underline-offset-4">
+            View sources ({sources.length})
+          </a>
+          {sources.length > 0 && article.verificationState?.toUpperCase() === "VERIFIED" &&
+            <span className="ml-3 text-xs text-[#506274]">Sources verified</span>}
         </header>
-
         {/* Article Cover Image (Part 23 & 47) */}
         {coverImageUrl && (
-          <figure className="my-6 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shadow-2xs">
+          <figure className="my-6 rounded-md overflow-hidden">
             <div className="w-full max-h-[500px] overflow-hidden bg-slate-100 flex items-center justify-center">
               <img
                 src={coverImageUrl}
@@ -348,12 +237,12 @@ export default function ArticleReader() {
               />
             </div>
             {(article.coverImage.caption || article.coverImage.credit) && (
-              <figcaption className="p-3.5 text-xs text-slate-600 bg-white border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <figcaption className="pt-2 text-sm text-[#506274] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 {article.coverImage.caption && (
                   <span className="font-serif italic text-slate-700">{article.coverImage.caption}</span>
                 )}
                 {article.coverImage.credit && (
-                  <span className="text-[11px] text-slate-500 font-mono sm:text-right shrink-0">
+                  <span className="text-[11px] text-slate-500 font-mono sm:text-right">
                     Photo: {article.coverImage.credit}
                     {article.coverImage.rights?.licenseType && article.coverImage.rights.licenseType !== "UNKNOWN"
                       ? ` / ${article.coverImage.rights.licenseType.replace(/_/g, " ")}`
@@ -380,7 +269,7 @@ export default function ArticleReader() {
 
         {/* Main Article Body (Sanitized HTML) */}
         <section
-          className="prose prose-slate prose-headings:font-serif prose-headings:font-bold prose-headings:text-[#152033] prose-h2:text-2xl prose-h3:text-xl prose-p:text-[#152033] prose-p:leading-relaxed prose-li:text-[#152033] max-w-none text-base space-y-4"
+          className="prose max-w-none prose-headings:font-editorial prose-headings:text-[#172630] prose-a:text-[#004c41] prose-p:leading-relaxed [&_pre]:overflow-x-auto [&_table]:block [&_table]:overflow-x-auto"
           dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(revision.contentHTML) }}
         />
 
@@ -394,85 +283,29 @@ export default function ArticleReader() {
         {/* ----------------------------------------------------------- */}
         {/* FIRST-CLASS SOURCE BIBLIOGRAPHY                             */}
         {/* ----------------------------------------------------------- */}
-        <section id="sources" className="pt-8 border-t border-[#D8E0EA] space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-            <h2 className="font-serif text-2xl font-bold text-[#152033]">
-              Sources
-            </h2>
-            <span className="text-xs font-mono text-[#667085]">
-              {sources.length} cited reference{sources.length === 1 ? "" : "s"}
-            </span>
-          </div>
-
-          <p className="text-xs text-[#667085] leading-relaxed">
-            All statements in this publication are verified against the cited records below:
-          </p>
-
-          <ol className="space-y-4 list-decimal list-inside text-xs">
+        <section id="sources" tabIndex={-1} aria-labelledby="sources-heading"
+          className="scroll-mt-28 border-t border-[#d2ddd2] pt-6 focus-visible:outline-[#004c41]">
+          <h2 id="sources-heading" className="font-editorial text-3xl">Sources <span className="text-lg text-[#506274]">({sources.length})</span></h2>
+          {sources.length === 0 && <p className="mt-3 text-sm text-[#506274]">No sources listed.</p>}
+          <ol className="mt-2 list-decimal pl-6 marker:text-[#506274]">
             {sources.map((src, idx) => (
-              <li
-                key={idx}
-                className="p-4 rounded-xl bg-white border border-[#D8E0EA] space-y-1.5"
-              >
-                {src.type === "web" ? (
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="font-bold text-[#152033] text-sm">
-                        {src.title}
-                      </span>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 text-slate-700">
-                        Web source
-                      </span>
-                    </div>
-
-                    <div className="text-slate-600 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      {src.publisher && <span>Publisher: <strong>{src.publisher}</strong></span>}
-                      {src.author && <span>&bull; Author: <strong>{src.author}</strong></span>}
-                      {src.publicationDate && <span>&bull; Date: <strong>{src.publicationDate}</strong></span>}
-                    </div>
-
-                    <div className="pt-2">
-                      <a
-                        href={src.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-blue-700 hover:text-blue-800 font-mono text-[11px] underline break-all max-w-full [overflow-wrap:anywhere]"
-                      >
-                        <span>{src.url}</span>
-                        <FaExternalLinkAlt className="text-[9px] shrink-0" />
-                      </a>
-                    </div>
-                  </div>
-                ) : (
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="font-bold text-[#152033] text-sm">
-                        {src.personName}
-                      </span>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-amber-100 text-amber-900 font-semibold">
-                        Oral source
-                      </span>
-                    </div>
-
-                    <div className="text-slate-700 space-y-0.5">
-                      <div>Role / Authority: <strong>{src.role}</strong></div>
-                      {src.location && <div>Location: <strong>{src.location}</strong></div>}
-                      {src.interviewDate && (
-                        <div>
-                          Interview Date: <strong>{new Date(src.interviewDate).toLocaleDateString()}</strong>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
+              <li key={src._id || idx} className="border-b border-[#d2ddd2] py-4 pl-1">
+                {src.type === "web" ? <>
+                  {src.url ? <a href={src.url} target="_blank" rel="noopener noreferrer"
+                    className="text-[#004c41] underline underline-offset-4">{src.title || src.url}</a> : <span>{src.title}</span>}
+                  <p className="mt-1 text-sm text-[#506274]">{["Web source", src.author, src.publisher, src.publicationDate].filter(Boolean).join(" · ")}</p>
+                </> : <>
+                  <p>{src.personName}</p>
+                  <p className="mt-1 text-sm text-[#506274]">{["Oral source", src.role, src.location,
+                    src.interviewDate && new Date(src.interviewDate).toLocaleDateString()].filter(Boolean).join(" · ")}</p>
+                </>}
               </li>
             ))}
           </ol>
         </section>
-
         {/* Contributor Profile Card */}
         <section className="pt-6 border-t border-[#D8E0EA]">
-          <div className="p-4 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="p-4 sm:p-6 rounded-md bg-[#edf4ee] border border-[#d2ddd2] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4">
               {contributor?.avatar ? (
                 <img
@@ -488,7 +321,7 @@ export default function ArticleReader() {
                   ABOUT THE CONTRIBUTOR
                 </span>
                 <h3 className="font-bold text-sm text-[#152033]">
-                  {authorName}
+                  {contributor?.name || authorName}
                 </h3>
                 {contributor?.bio && (
                   <p className="text-xs text-[#667085] leading-relaxed max-w-md">
@@ -514,20 +347,20 @@ export default function ArticleReader() {
       {/* RELATED REFERENCES SECTION                                    */}
       {/* ------------------------------------------------------------- */}
       {related.length > 0 && (
-        <aside aria-label="Related References" className="max-w-7xl mx-auto pt-10 border-t border-[#D8E0EA] space-y-6">
+        <aside aria-label="Related References" className="max-w-[65ch] mx-auto pt-8 border-t border-[#D8E0EA] space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#D8E0EA]">
-            <h2 className="font-serif text-2xl font-bold text-[#152033]">
+            <h2 className="font-editorial text-2xl font-semibold text-[#152033]">
               Related References in {category?.name || "This Category"}
             </h2>
             <Link
               to={`/category/${category?.slug || "places"}`}
-              className="text-xs font-semibold text-blue-700 hover:underline"
+              className="text-xs font-semibold text-[#004c41] hover:underline"
             >
               Browse Category Archive &rarr;
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {related.map((rel) => (
               <ArticleCard key={rel._id} article={rel} />
             ))}

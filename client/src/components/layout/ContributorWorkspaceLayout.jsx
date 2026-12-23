@@ -30,6 +30,7 @@ export default function ContributorWorkspaceLayout({ children }) {
     useContext(WorkspaceContext);
   const location = useLocation();
   const navigate = useNavigate();
+  const overviewPage = /^\/workspace\/?$/.test(location.pathname);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
@@ -136,7 +137,7 @@ export default function ContributorWorkspaceLayout({ children }) {
   const userInitial = user?.name ? user.name.charAt(0).toUpperCase() : "C";
 
   return (
-    <div className="min-h-screen bg-[#F7F9FC] text-[#152033] flex flex-col font-ui antialiased">
+    <div className={`min-h-screen text-[#152033] flex flex-col font-ui antialiased ${overviewPage ? "bg-[#faf8f0]" : "bg-[#F7F9FC]"}`}>
       {/* Top Workspace Bar */}
       <header className="sticky top-0 z-40 bg-white border-b border-[#D8E0EA] shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -422,7 +423,7 @@ export default function ContributorWorkspaceLayout({ children }) {
       </header>
 
       {/* Main Workspace Body */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className={`flex-1 min-w-0 w-full mx-auto ${overviewPage ? "" : "max-w-7xl px-4 sm:px-6 lg:px-8 py-6"}`}>
         {children}
       </main>
 

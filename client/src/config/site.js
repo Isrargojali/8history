@@ -6,11 +6,11 @@
  */
 export const SITE_CONFIG = {
   name: "8bloggen",
-  fullName: "8bloggen | Gilgit-Baltistan Reference",
-  tagline: "Gilgit-Baltistan Reference Platform",
+  fullName: "8bloggen | Community Stories",
+  tagline: "Stories from everywhere",
   canonicalHost: "https://www.8bloggen.com",
   defaultDescription:
-    "A sourced reference encyclopedia documenting the history, geography, culture, languages, food, and people of Gilgit-Baltistan with verified citations.",
+    "Explore personal stories and sourced articles about the people, places and traditions that shape everyday life.",
   defaultOgImage: "https://www.8bloggen.com/assets/logo.png",
   publisher: {
     name: "8bloggen",

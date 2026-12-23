@@ -71,7 +71,7 @@ test("Phase 10.12 — Technical SEO, Crawlability & Social Metadata Hardening Su
 
     await t2.test("falls back to default description when text is empty", () => {
       const emptyDesc = truncateDescription("");
-      assert.ok(emptyDesc.includes("Gilgit-Baltistan"));
+      assert.strictEqual(emptyDesc, require("../config/site").DEFAULT_DESCRIPTION);
     });
   });
 
@@ -296,8 +296,8 @@ test("Phase 10.12 — Technical SEO, Crawlability & Social Metadata Hardening Su
       const res = await request(app).get("/api/public/meta?path=/");
       assert.strictEqual(res.status, 200);
       assert.ok(res.body.seo);
-      assert.strictEqual(res.body.seo.title, "8bloggen | Gilgit-Baltistan Reference");
-      assert.ok(res.body.metaTagsHtml.includes("<title>8bloggen | Gilgit-Baltistan Reference</title>"));
+      assert.strictEqual(res.body.seo.title, "8bloggen | Community Stories");
+      assert.ok(res.body.metaTagsHtml.includes("<title>8bloggen | Community Stories</title>"));
     });
 
     await t9.test("GET /api/public/meta returns 404 with noindex for non-existent article", async () => {

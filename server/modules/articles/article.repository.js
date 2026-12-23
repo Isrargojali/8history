@@ -66,10 +66,10 @@ class ArticleRepository {
 
   async countContributorArticlesByStatus(contributorId) {
     const [draftCount, submittedCount, needsChangesCount, publishedCount] = await Promise.all([
-      Article.countDocuments({ contributorId, status: "DRAFT" }),
-      Article.countDocuments({ contributorId, status: "SUBMITTED" }),
-      Article.countDocuments({ contributorId, status: "NEEDS_CHANGES" }),
-      Article.countDocuments({ contributorId, status: "PUBLISHED" })
+      Article.countDocuments({ contributorId, organizationId: null, status: "DRAFT" }),
+      Article.countDocuments({ contributorId, organizationId: null, status: "SUBMITTED" }),
+      Article.countDocuments({ contributorId, organizationId: null, status: "NEEDS_CHANGES" }),
+      Article.countDocuments({ contributorId, organizationId: null, status: "PUBLISHED" })
     ]);
 
     return {

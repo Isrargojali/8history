@@ -8,6 +8,8 @@ export default function AdSlot({
   placement,
   category,
   articleId,
+  variant,
+  fallback = null,
   className = ""
 }) {
   const [ad, setAd] = useState(null);
@@ -57,13 +59,28 @@ export default function AdSlot({
   }, [ad, placement, articleId, category]);
 
   // Clean collapse: If loading or no ad available, collapse completely without empty borders
-  if (loading || !ad) {
+  if (loading) {
     return null;
   }
+
+  if (!ad) return fallback;
 
   const disclosure = ad.disclosureLabel || "Advertisement";
   const clickUrl = ad.clickUrl || `/api/public/ads/${ad.creativeId}/click`;
 
+  if (variant === "sidebar") {
+    return (
+      <aside className="sponsor-sidebar" aria-label="Sponsored">
+        <span className="sponsor-label">Sponsored</span>
+        <a href={clickUrl} target="_blank" rel="sponsored noopener noreferrer">
+          {ad.media?.url && <img src={ad.media.url} alt={ad.media.altText || ""} loading="lazy" />}
+          <h3>{ad.headline}</h3>
+          {ad.body && <p>{ad.body}</p>}
+        </a>
+        {disclosure.toLowerCase() !== "sponsored" && <small>{disclosure}</small>}
+      </aside>
+    );
+  }
   return (
     <aside
       aria-label={disclosure}

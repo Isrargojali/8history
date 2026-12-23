@@ -5,7 +5,7 @@ import { sanitizeRichHtml } from "../utils/sanitizeHtml";
 import { resolveImageUrl } from "../utils/imageUrl";
 import SEO from "../components/common/SEO";
 
-const backendUrl = import.meta.env.VITE_BACKEND_URL || "";
+const readerDate = new Intl.DateTimeFormat("en", { dateStyle: "long" });
 
 const BlogView = () => {
   const { id } = useParams();
@@ -15,18 +15,28 @@ const BlogView = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchBlog = async () => {
+    let active = true;
+    setLoading(true);
+    setError("");
+    async function fetchBlog() {
       try {
-        const response = await axios.get(`/blogs/${id}`);
-        setBlog(response.data);
-        setLoading(false);
-      } catch (err) {
-        setError("Failed to fetch the blog.");
-        setLoading(false);
+        let post;
+        if (import.meta.env.DEV && id.startsWith("preview-")) {
+          const { previewBlogs } = await import("../features/public/preview/blogs");
+          post = previewBlogs.find(item => item._id === id);
+        } else {
+          const response = await axios.get(`/blogs/${id}`);
+          post = response.data;
+        }
+        if (active) setBlog(post);
+      } catch {
+        if (active) setError("Failed to fetch the blog.");
+      } finally {
+        if (active) setLoading(false);
       }
-    };
-
+    }
     fetchBlog();
+    return () => { active = false; };
   }, [id]);
 
   if (loading) {
@@ -54,6 +64,7 @@ const BlogView = () => {
     );
   }
 
+  const isPreview = import.meta.env.DEV && id.startsWith("preview-");
   const canonicalUrl = `https://www.8bloggen.com/blogs/${id}`;
   const imageUrl = blog.image
     ? resolveImageUrl(blog.image)
@@ -76,49 +87,34 @@ const BlogView = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 flex justify-center py-6 sm:py-10 px-2 sm:px-4">
+    <div className="bg-[#faf8f0] text-[#172630] px-5 py-8 sm:py-14">
       <SEO
         title={blog.title}
         description={blog.content?.slice(0, 200)?.replace(/<[^>]+>/g, " ")}
-        canonicalUrl={canonicalUrl}
+        noindex={isPreview}
+        canonicalUrl={isPreview ? undefined : canonicalUrl}
         ogType="article"
         image={imageUrl}
         jsonLd={blogJsonLd}
       />
-      <div className="w-full max-w-4xl p-4 sm:p-8 bg-white rounded-lg shadow-lg">
-        {/* Back to Blogs Button */}
-        <button
-          onClick={() => navigate("/blogs")} // Navigate back to blogs list
-          className="mb-4 text-blue-500 hover:underline cursor-pointer"
-        >
-          &larr; Back to Blogs
+      <article className="mx-auto max-w-[65ch]">
+        <button onClick={() => navigate(isPreview ? "/" : "/blogs")}
+          className="text-sm text-[#004c41] hover:underline">
+          &larr; {isPreview ? "Back to homepage" : "Community blogs"}
         </button>
-
-        {/* Display image if it exists */}
-        {blog.image && (
-          <img
-            src={resolveImageUrl(blog.image)}
-            alt={blog.title}
-            className="w-full h-48 sm:h-72 object-cover rounded-t-lg"
-          />
-        )}
-
-        {/* Blog Title */}
-        <h1 className="text-2xl sm:text-3xl font-bold mt-6 break-words">{blog.title}</h1>
-
-        {/* Blog Content with Tailwind Typography */}
-        <div
-          className="mt-4 prose max-w-none break-anywhere"
-          dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(blog.content) }}
-        />
-
-        {/* Blog Tags */}
-        {blog.tags && blog.tags.length > 0 && (
-          <div className="mt-4 text-sm text-gray-500">
-            <span className="font-semibold">Tags:</span> {blog.tags.join(", ")}
+        <header className="mt-7 mb-6">
+          <h1 className="font-editorial text-4xl sm:text-5xl leading-tight tracking-tight break-words">{blog.title}</h1>
+          <div className="mt-3 flex flex-wrap gap-x-4 text-sm text-[#506274]">
+            {blog.author?.name && <span>By {blog.author.name}</span>}
+            {blog.createdAt && Number.isFinite(Date.parse(blog.createdAt)) &&
+              <time dateTime={blog.createdAt}>{readerDate.format(new Date(blog.createdAt))}</time>}
           </div>
-        )}
-      </div>
+        </header>
+        {imageUrl && <img src={imageUrl} alt="" className="mb-7 w-full rounded-md" />}
+        <div className="prose max-w-none break-words prose-a:text-[#004c41]"
+          dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(blog.content) }} />
+        {!!blog.tags?.length && <p className="mt-8 border-t border-[#d2ddd2] pt-4 text-sm text-[#506274]">{blog.tags.join(" · ")}</p>}
+      </article>
     </div>
   );
 };

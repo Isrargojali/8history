@@ -8,10 +8,10 @@ const CANONICAL_HOST = (process.env.SITE_URL || process.env.BASE_URL || "https:/
 
 module.exports = {
   SITE_NAME: "8bloggen",
-  SITE_FULL_NAME: "8bloggen | Gilgit-Baltistan Reference",
+  SITE_FULL_NAME: "8bloggen | Community Stories",
   CANONICAL_HOST,
   DEFAULT_DESCRIPTION:
-    "A sourced reference encyclopedia documenting the history, geography, culture, languages, food, and people of Gilgit-Baltistan with verified citations.",
+    "Explore personal stories and sourced articles about the people, places and traditions that shape everyday life.",
   DEFAULT_OG_IMAGE: `${CANONICAL_HOST}/assets/logo.png`,
   PUBLISHER: {
     name: "8bloggen",

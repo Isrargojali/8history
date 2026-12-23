@@ -3,23 +3,24 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { searchPublicArticles, getPublicCategories } from "../../features/public/api/publicApi";
-import ArticleCard from "../../features/public/components/ArticleCard";
+import "./ReferenceHome.css";
 import SEO from "../../components/common/SEO";
 import AdSlot from "../../components/common/AdSlot";
 import Pagination from "../../components/common/Pagination";
 import { CONTROLLED_TAXONOMY } from "../../constants/taxonomy";
-import { FaSearch, FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { FiSearch } from "react-icons/fi";
 
 export default function SearchResults() {
   const [searchParams, setSearchParams] = useSearchParams();
   const q = searchParams.get("q") || "";
   const categoryParam = searchParams.get("category") || "";
-  const pageParam = parseInt(searchParams.get("page") || "1", 10);
+  const pageParam = Math.max(1, parseInt(searchParams.get("page"), 10) || 1);
 
   const [inputVal, setInputVal] = useState(q);
   const [categories, setCategories] = useState(CONTROLLED_TAXONOMY);
   const [results, setResults] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, total: 0, totalPages: 1 });
+  const [searchError, setSearchError] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -37,8 +38,10 @@ export default function SearchResults() {
   }, []);
 
   useEffect(() => {
+    let active = true;
     setInputVal(q);
     if (!q.trim()) {
+      setLoading(false);
       setResults([]);
       setPagination({ page: 1, total: 0, totalPages: 0 });
       return;
@@ -51,21 +54,40 @@ export default function SearchResults() {
           q: q.trim(),
           category: categoryParam,
           page: pageParam,
+          includeBlogs: true,
           pageSize: 12
         });
 
-        setResults(data.results || []);
-        if (data.pagination) {
-          setPagination(data.pagination);
+        const rows = data.results || [];
+        const publishedCount = data.pagination.total;
+        let samples = [];
+        if (import.meta.env.DEV) {
+          const { previewBlogs } = await import("../../features/public/preview/blogs");
+          const term = q.trim().toLowerCase();
+          samples = previewBlogs.filter(blog => (!categoryParam || blog.topic === categoryParam) &&
+            [blog.title, blog.content, ...blog.tags].some(value => value.toLowerCase().includes(term)));
         }
-      } catch (err) {
-        console.error("Search query failed:", err);
+        if (!active) return;
+        const size = data.pagination.pageSize || 12;
+        const start = Math.max(0, (pageParam - 1) * size - publishedCount);
+        const samplePage = samples.slice(start, start + size - rows.length).map(blog => ({ ...blog, type: "blog" }));
+        const total = publishedCount + samples.length;
+        setResults([...rows, ...samplePage]);
+        setPagination({ page: pageParam, total, totalPages: Math.ceil(total / size) });
+        setSearchError(false);
+      } catch {
+        if (active) {
+          setSearchError(true);
+          setResults([]);
+          setPagination({ page: 1, total: 0, totalPages: 0 });
+        }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
 
     executeSearch();
+    return () => { active = false; };
   }, [q, categoryParam, pageParam]);
 
   const handleSubmit = (e) => {
@@ -98,126 +120,74 @@ export default function SearchResults() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const topicName = categories.find(cat => cat.slug === categoryParam)?.name || categoryParam;
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 pb-20">
-      <SEO
-        title={q ? `Search: "${q}"` : "Search Reference Catalog"}
-        description="Search across verified reference articles on the history, geography, culture, languages, food, and people of Gilgit-Baltistan."
-        canonicalUrl="https://www.8bloggen.com/search"
-        ogType="website"
-        noindex={true}
-      />
-
-      {/* Search Header Form */}
-      <div className="max-w-3xl mx-auto text-center space-y-4">
-        <h1 className="font-serif text-3xl font-bold text-[#152033]">
-          Search Reference Catalog
-        </h1>
-        <form onSubmit={handleSubmit} className="relative">
-          <input
-            type="text"
-            value={inputVal}
-            onChange={(e) => setInputVal(e.target.value)}
-            placeholder="Search places, people, languages..."
-            className="w-full text-sm rounded-xl border border-[#D8E0EA] bg-white pl-10 sm:pl-12 pr-22 sm:pr-28 py-3 sm:py-3.5 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition"
-          />
-          <FaSearch className="absolute left-3.5 sm:left-4.5 top-3.5 sm:top-4 text-slate-400 text-sm pointer-events-none" />
-          <button
-            type="submit"
-            className="absolute right-1.5 top-1.5 sm:right-2 sm:top-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition min-h-[36px]"
-          >
-            Search
-          </button>
+    <div className="voices-home flex-1">
+      <SEO title={q ? `Search: "${q}"` : "Search stories"}
+        description="Search community stories and sourced articles by place or topic."
+        canonicalUrl="https://www.8bloggen.com/search" noindex />
+      <header className="home-hero">
+        <h1><label htmlFor="story-search">Search stories</label></h1>
+        <form role="search" onSubmit={handleSubmit}>
+          <FiSearch aria-hidden="true" />
+          <input id="story-search" type="search" enterKeyHint="search" value={inputVal}
+            onChange={event => setInputVal(event.target.value)} placeholder="Search by place or topic" required />
+          <button type="submit" className="home-button">Search</button>
         </form>
+      </header>
 
-        {/* Category Filter Pills */}
-        <div className="flex flex-wrap items-center justify-center gap-1.5 pt-2">
-          <button
-            type="button"
-            onClick={() => handleCategoryFilter("")}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition ${
-              !categoryParam
-                ? "bg-[#152033] text-white"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-            }`}
-          >
-            All Categories
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat.slug}
-              type="button"
-              onClick={() => handleCategoryFilter(cat.slug)}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition ${
-                categoryParam === cat.slug
-                  ? "bg-blue-700 text-white"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              {cat.name}
-            </button>
+      <section className="mx-auto w-full max-w-4xl px-5 py-7 sm:px-8 sm:py-10" aria-label="Story results">
+        <div role="group" aria-label="Filter by topic" className="topic-list">
+          {[{ slug: "", name: "All topics" }, ...categories].map(cat => (
+            <button key={cat.slug} aria-pressed={categoryParam === cat.slug}
+              onClick={() => handleCategoryFilter(cat.slug)}>{cat.name}</button>
           ))}
         </div>
-      </div>
-
-      {/* Results Header */}
-      {q && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#D8E0EA] text-xs text-[#667085]">
-          <div>
-            <span>Showing results for &ldquo;</span>
-            <strong className="text-[#152033] font-semibold">{q}</strong>
-            <span>&rdquo;</span>
-            {categoryParam && (
-              <span> in <strong className="text-blue-700">{categoryParam}</strong></span>
-            )}
-          </div>
-          <span className="font-mono">{pagination.total} reference{pagination.total === 1 ? "" : "s"} found</span>
-        </div>
-      )}
-
-      {/* Results List */}
-      {loading ? (
-        <div className="p-16 text-center text-xs text-slate-400">
-          Searching verified references...
-        </div>
-      ) : !q.trim() ? (
-        <div className="p-16 text-center text-xs text-slate-400">
-          Enter a search query to explore regional reference articles.
-        </div>
-      ) : results.length === 0 ? (
-        <div className="p-16 rounded-2xl bg-white border border-[#D8E0EA] text-center space-y-3 max-w-lg mx-auto">
-          <FaSearch className="mx-auto text-2xl text-slate-300" />
-          <h2 className="font-serif text-xl font-bold text-[#152033]">
-            No references found for &ldquo;{q}&rdquo;
-          </h2>
-          <p className="text-xs text-[#667085]">
-            Try using broader keywords, checking for alternate spellings, or exploring by category.
+        <p role="status" className="border-t border-[#d2ddd2] pt-5 text-sm break-words">
+          {loading ? "Searching stories…" : !q.trim() ? "Enter a place or topic to find stories."
+            : searchError ? "Search is temporarily unavailable. Please try again."
+            : `${pagination.total} ${pagination.total === 1 ? "result" : "results"} for “${q}”${topicName ? " in " + topicName : ""}`}
+        </p>
+        {!loading && !searchError && q.trim() && (
+          results.length ? <>
+            <ul className="mt-2 divide-y divide-[#d2ddd2]">
+              {results.map(story => {
+                const community = story.type === "blog";
+                const topic = community ? story.tags?.[0] : story.category?.name;
+                const byline = community ? story.author?.name : story.publicBylineType === "organization"
+                  ? story.organization?.name : story.contributor?.name;
+                return (
+                  <li key={(community ? "blog-" : "article-") + story._id} className="py-5 sm:py-6">
+                    <article>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className={community ? "story-kind" : "story-kind bg-[#ece7da]"}>
+                          {community ? "Community story" : "Reference article"}
+                        </span>
+                        {topic && <small>{topic}</small>}
+                      </div>
+                      <h2 className="mt-2">
+                        <Link className="block w-fit text-[clamp(23px,3vw,30px)]" to={community ? "/blogs/" + story._id : "/articles/" + story.slug}>
+                          {story.title}
+                        </Link>
+                      </h2>
+                      {story.summary && <p className="mt-1 max-w-[65ch] line-clamp-2">{story.summary}</p>}
+                      {(byline || (!community && story.sourceCount > 0)) && (
+                        <small className="mt-2 block">{[byline, !community && story.sourceCount > 0 &&
+                          `${story.sourceCount} cited ${story.sourceCount === 1 ? "source" : "sources"}`].filter(Boolean).join(" · ")}</small>
+                      )}
+                    </article>
+                  </li>
+                );
+              })}
+            </ul>
+            <AdSlot placement="SEARCH_FEED_INLINE" category={categoryParam} />
+            <Pagination {...pagination} itemLabel="results" onPageChange={handlePageChange} />
+          </> : <p className="mt-3 text-sm">
+            {categoryParam ? <button className="text-[#004c41] underline" onClick={() => handleCategoryFilter("")}>Search all topics</button>
+              : "Try another name, place, or topic."}
           </p>
-        </div>
-      ) : (
-        <div className="space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {results.map((art) => (
-              <ArticleCard key={art._id} article={art} />
-            ))}
-          </div>
-
-          {/* Unmistakably Labeled Inline Search Ad (Part 29) */}
-          <AdSlot
-            placement="SEARCH_FEED_INLINE"
-            category={categoryParam}
-          />
-
-          {/* Pagination */}
-          <Pagination
-            page={pagination.page}
-            totalPages={pagination.totalPages}
-            total={pagination.total}
-            itemLabel="results"
-            onPageChange={handlePageChange}
-          />
-        </div>
-      )}
+        )}
+      </section>
     </div>
   );
 }

@@ -497,6 +497,7 @@ router.get("/search", async (req, res) => {
       ]
     };
 
+    let categoryTags;
     if (req.query.category) {
       const categoryParam = String(req.query.category).trim();
       const orConditions = [{ key: categoryParam }, { slug: categoryParam }];
@@ -504,7 +505,9 @@ router.get("/search", async (req, res) => {
         orConditions.push({ _id: categoryParam });
       }
       const cat = await Category.findOne({ $or: orConditions });
-      if (cat) filter.categoryId = cat._id;
+      if (!cat) return res.json({ query: q, results: [], pagination: { page, pageSize, total: 0, totalPages: 0 } });
+      filter.categoryId = cat._id;
+      categoryTags = [cat.name, cat.key, cat.slug];
     }
 
     let searchQuery = Article.find(filter)
@@ -556,15 +559,26 @@ router.get("/search", async (req, res) => {
       };
     });
 
+    let blogTotal = 0;
+    let blogResults = [];
+    if (req.query.includeBlogs === "true") {
+      const blogFilter = { $or: [{ title: regex }, { tags: regex }, { content: regex }] };
+      if (categoryTags) blogFilter.tags = { $in: categoryTags };
+      blogTotal = await Blog.countDocuments(blogFilter);
+      const remaining = pageSize - formatted.length;
+      const blogOffset = Math.max(0, skip - total);
+      if (remaining > 0 && blogOffset < blogTotal) {
+        const blogs = await Blog.find(blogFilter).select("title tags createdAt")
+          .sort({ createdAt: -1, _id: -1 }).skip(blogOffset).limit(remaining).lean();
+        blogResults = blogs.map(blog => ({ ...blog, type: "blog" }));
+      }
+    }
+
+    const resultCount = total + blogTotal;
     res.json({
       query: q,
-      results: formatted,
-      pagination: {
-        page,
-        pageSize,
-        total,
-        totalPages: Math.ceil(total / pageSize) || 1
-      }
+      results: [...formatted, ...blogResults],
+      pagination: { page, pageSize, total: resultCount, totalPages: Math.ceil(resultCount / pageSize) || 1 }
     });
   } catch (err) {
     console.error("Public search failed:", err);

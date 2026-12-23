@@ -1,140 +1,112 @@
-import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { sanitizeRichHtml } from "../utils/sanitizeHtml";
+import React, { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import DOMPurify from "dompurify";
 import { resolveImageUrl } from "../utils/imageUrl";
-import axios from "../api/axios";
+import api from "../api/axios";
 import SEO from "../components/common/SEO";
+import "./public/ReferenceHome.css";
 
-const Blogs = () => {
+const storyDate = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
+
+function excerpt(blog) {
+  if (blog.summary) return blog.summary;
+  const content = (blog.content || "").replace(/<\/p>|<br\s*\/?>/gi, " ");
+  const text = DOMPurify.sanitize(content, { ALLOWED_TAGS: [], RETURN_DOM_FRAGMENT: true }).textContent.trim();
+  return text.length > 200 ? text.slice(0, 200).trimEnd() + "…" : text;
+}
+
+export default function Blogs() {
+  const [params, setParams] = useSearchParams();
+  const selectedTag = params.get("tag") || "";
   const [blogs, setBlogs] = useState([]);
-  const [filteredBlogs, setFilteredBlogs] = useState([]);
-  const [selectedTag, setSelectedTag] = useState("All");
-  const [uniqueTags, setUniqueTags] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  const backendUrl = import.meta.env.VITE_BACKEND_URL || "";
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    const fetchBlogs = async () => {
+    let active = true;
+    async function load() {
+      setLoading(true);
+      setFailed(false);
       try {
-        const response = await axios.get("/blogs/all");
-        const list = Array.isArray(response.data) ? response.data : [];
-        setBlogs(list);
-
-        // Extract unique tags
-        const tagsSet = new Set();
-        list.forEach(blog => {
-          blog.tags?.forEach(tag => tagsSet.add(tag));
+        const response = await api.get("/blogs/all", {
+          validateStatus: status => status === 200 || status === 404
         });
-
-        setUniqueTags(["All", ...Array.from(tagsSet)]);
-        setFilteredBlogs(list);
-      } catch (error) {
-        console.error("Error fetching blogs:", error);
+        let list = response.status === 404 ? [] : response.data;
+        if (import.meta.env.DEV && list.length === 0) {
+          const { previewBlogs } = await import("../features/public/preview/blogs");
+          list = previewBlogs;
+        }
+        if (active) setBlogs(list.map(blog => ({ ...blog, summary: excerpt(blog) })));
+      } catch {
+        if (active) setFailed(true);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
-    };
-
-    fetchBlogs();
-  }, [backendUrl]);
-
-  useEffect(() => {
-    if (selectedTag === "All") {
-      setFilteredBlogs(blogs);
-    } else {
-      const filtered = blogs.filter(blog => blog.tags?.includes(selectedTag));
-      setFilteredBlogs(filtered);
     }
-  }, [selectedTag, blogs]);
+    load();
+    return () => { active = false; };
+  }, [attempt]);
 
-  const getImageUrl = (image) => {
-    if (!image) return "https://via.placeholder.com/400x300?text=No+Image";
-    if (image.startsWith("http")) return image;
-    return resolveImageUrl(image, "https://via.placeholder.com/400x300?text=No+Image");
-  };
+  const tags = [...new Set(blogs.flatMap(blog => blog.tags || []).filter(Boolean))];
+  const visible = selectedTag ? blogs.filter(blog => blog.tags?.includes(selectedTag)) : blogs;
+  function filterBy(tag) {
+    const next = new URLSearchParams(params);
+    if (tag) next.set("tag", tag);
+    else next.delete("tag");
+    setParams(next);
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-10">
-      <SEO
-        title="Community Blogs"
-        description="Explore community blogs and articles from the 8bloggen writing community."
-        canonicalUrl="https://www.8bloggen.com/blogs"
-        ogType="website"
-      />
-      {/* Header */}
-      <div className="text-center mb-8">
-        <h1 className="text-4xl font-bold text-blue-600 mb-4">Our Blogs</h1>
-
-        {/* Tag Filter */}
-        <div className="flex justify-center flex-wrap gap-3 px-4">
-          {uniqueTags.map((tag) => (
-            <button
-              key={tag}
-              onClick={() => setSelectedTag(tag)}
-              className={`text-sm px-4 py-1 rounded-full transition-colors border ${
-                selectedTag === tag
-                  ? "bg-blue-600 text-white border-blue-600"
-                  : "bg-white text-gray-600 border-gray-300 hover:border-blue-500 hover:text-blue-600"
-              }`}
-            >
-              {tag}
-            </button>
-          ))}
+    <div className="voices-home flex-1 [overflow-wrap:anywhere]">
+      <SEO title="Community blogs" description="Read personal stories from the 8bloggen community."
+        canonicalUrl="https://www.8bloggen.com/blogs" ogType="website" />
+      <header className="border-b border-[#d2ddd2] bg-[#edf4ee]">
+        <div className="mx-auto max-w-4xl px-5 py-7 sm:px-8 sm:py-10">
+          <Link to="/" className="text-sm text-[#004c41] hover:underline">← Home</Link>
+          <h1 className="mt-4 mb-0!">Community stories</h1>
         </div>
-      </div>
-
-      {/* Blog List */}
-      {loading ? (
-        <div className="text-center text-gray-700">Loading blogs...</div>
-      ) : filteredBlogs.length === 0 ? (
-        <div className="text-center text-gray-600">No blogs found for tag: {selectedTag}</div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-4 sm:px-6 max-w-7xl mx-auto">
-          {filteredBlogs.map((blog) => (
-            <div key={blog._id} className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow">
-              <img
-                src={getImageUrl(blog.image)}
-                alt={blog.title}
-                className="w-full h-48 object-cover"
-                onError={(e) => {
-                  e.target.onerror = null;
-                  e.target.src = "https://via.placeholder.com/400x300?text=Image+Not+Found";
-                }}
-              />
-              <div className="p-5">
-                <h2 className="text-xl font-semibold text-gray-800 line-clamp-2">
-                  {blog.title}
-                </h2>
-                <div
-                  className="text-sm text-gray-600 mt-2 line-clamp-3"
-                  dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(blog.content?.slice(0, 150) + "...") }}
-                />
-                {blog.tags && blog.tags.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {blog.tags.map((tag, index) => (
-                      <span
-                        key={index}
-                        className="bg-blue-100 text-blue-600 text-xs px-3 py-1 rounded-full"
-                      >
-                        {tag}
-                      </span>
-                    ))}
+      </header>
+      <section aria-label="Community stories" className="mx-auto max-w-4xl px-5 py-7 sm:px-8 sm:py-10">
+        {!loading && !failed && tags.length > 0 && (
+          <div role="group" aria-label="Filter stories by tag" className="topic-list">
+            {["", ...tags].map(tag => <button key={tag} aria-pressed={tag === selectedTag}
+              onClick={() => filterBy(tag)}>{tag || "All stories"}</button>)}
+          </div>
+        )}
+        {failed ? <div role="alert">
+          <p>Community stories could not be loaded.</p>
+          <button className="home-button mt-3" onClick={() => setAttempt(attempt + 1)}>Try again</button>
+        </div> : <>
+          <p role="status" className="border-b border-[#d2ddd2] pb-3 text-sm">
+            {loading ? "Loading stories…" : visible.length
+              ? `${visible.length} ${visible.length === 1 ? "story" : "stories"}${selectedTag ? " tagged " + selectedTag : ""}`
+              : selectedTag ? `No stories tagged “${selectedTag}”.` : "No community stories published yet."}
+          </p>
+          {!loading && !visible.length && selectedTag && <button onClick={() => filterBy("")}
+            className="mt-4 text-sm text-[#004c41] underline">Show all stories</button>}
+          {!loading && <ul className="divide-y divide-[#d2ddd2]">
+            {visible.map(blog => (
+              <li key={blog._id} className="py-5 sm:py-6">
+                <article className="flex items-start gap-4">
+                  <div className="min-w-0 flex-1">
+                    {!!blog.tags?.length && <small>{blog.tags.join(" · ")}</small>}
+                    <h2><Link className="block w-fit text-[clamp(23px,3vw,30px)]" to={`/blogs/${blog._id}`}>{blog.title}</Link></h2>
+                    {blog.summary && <p className="mt-1 max-w-[65ch] line-clamp-2">{blog.summary}</p>}
+                    <div className="mt-2 flex flex-wrap gap-x-3 text-sm text-[#506274]">
+                      {blog.author?.name && <span>By {blog.author.name}</span>}
+                      {Number.isFinite(Date.parse(blog.createdAt)) && <time dateTime={blog.createdAt}>{storyDate.format(new Date(blog.createdAt))}</time>}
+                    </div>
                   </div>
-                )}
-                <Link
-                  to={`/blogs/${blog._id}`}
-                  className="inline-block mt-4 text-blue-600 hover:text-blue-800 text-sm font-medium"
-                >
-                  Read More →
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+                  {blog.image && <img src={resolveImageUrl(blog.image)} alt="" loading="lazy"
+                    onError={event => { event.currentTarget.hidden = true; }}
+                    className="size-16 shrink-0 rounded-md object-cover sm:size-24" />}
+                </article>
+              </li>
+            ))}
+          </ul>}
+        </>}
+      </section>
     </div>
   );
-};
-
-export default Blogs;
+}

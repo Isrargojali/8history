@@ -56,8 +56,8 @@ export default function EditArticle() {
   const [isSaving, setIsSaving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [saveStatusText, setSaveStatusText] = useState("");
-  const [errorMessage, setErrorMessage] = useState(null);
-  const [serverErrors, setServerErrors] = useState([]);
+  const [errorMessage, setErrorMessage] = useState(location.state?.submissionError || null);
+  const [serverErrors, setServerErrors] = useState(location.state?.submissionErrors || []);
   const [submittedArticle, setSubmittedArticle] = useState(null);
   const [flashMessage, setFlashMessage] = useState(location.state?.flashMessage || null);
 

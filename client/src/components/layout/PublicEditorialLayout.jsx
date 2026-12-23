@@ -2,19 +2,18 @@
 
 import React from "react";
 import { useLocation, Link } from "react-router-dom";
+import CommunityLayout from "./CommunityLayout";
 import PublicEditorialHeader from "./PublicEditorialHeader";
 import PublicEditorialFooter from "./PublicEditorialFooter";
 import logoImg from "../../assets/logo.png";
 
 export default function PublicEditorialLayout({ children }) {
   const location = useLocation();
-  const isAuthPage =
-    location.pathname === "/login" ||
-    location.pathname === "/admin/login" ||
-    location.pathname === "/admin/signup" ||
-    location.pathname === "/auth" ||
-    location.pathname === "/signup" ||
-    location.pathname === "/reset-password";
+  if (location.pathname === "/" || /^\/(about|contact|login|signup|admin\/login)\/?$/.test(location.pathname)) {
+    return <CommunityLayout>{children}</CommunityLayout>;
+  }
+
+  const isAuthPage = ["/admin/signup", "/auth", "/reset-password"].includes(location.pathname);
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--ink)] font-ui antialiased selection:bg-[var(--accent)]/15 selection:text-[var(--ink)]">
