@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import axios from "../api/axios";
-import { useParams, useNavigate } from "react-router-dom";
+import { Link, useParams, useLocation } from "react-router-dom";
 import { sanitizeRichHtml } from "../utils/sanitizeHtml";
 import { resolveImageUrl } from "../utils/imageUrl";
+import NotFound from "./public/NotFound";
 import SEO from "../components/common/SEO";
 
 const readerDate = new Intl.DateTimeFormat("en", { dateStyle: "long" });
@@ -12,7 +13,8 @@ const BlogView = () => {
   const [blog, setBlog] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
+  const { state } = useLocation();
+  const archive = state?.tag ? "/blogs?tag=" + encodeURIComponent(state.tag) : "/blogs";
 
   useEffect(() => {
     let active = true;
@@ -29,8 +31,8 @@ const BlogView = () => {
           post = response.data;
         }
         if (active) setBlog(post);
-      } catch {
-        if (active) setError("Failed to fetch the blog.");
+      } catch (err) {
+        if (active) setError(err.response?.status === 404 ? "missing" : "unavailable");
       } finally {
         if (active) setLoading(false);
       }
@@ -40,32 +42,13 @@ const BlogView = () => {
   }, [id]);
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <p role="status" className="mx-auto max-w-[65ch] px-5 py-12 text-[#506274]">Loading story…</p>;
   }
 
-  if (error || !blog) {
-    return (
-      <div className="min-h-screen bg-gray-100 flex flex-col justify-center items-center p-6 text-center">
-        <SEO
-          title="Blog Not Found"
-          description="The requested community blog could not be found."
-          noindex={true}
-          robots="noindex, nofollow"
-        />
-        <h1 className="text-2xl font-bold text-gray-800 mb-2">Blog Not Found</h1>
-        <p className="text-sm text-gray-500 mb-4">{error || "This blog does not exist or may have been removed."}</p>
-        <button
-          onClick={() => navigate("/blogs")}
-          className="text-blue-600 hover:underline text-sm font-medium"
-        >
-          &larr; Return to Community Blogs
-        </button>
-      </div>
-    );
-  }
+  if (error || !blog) return <NotFound subject="Story" temporary={error === "unavailable"} />;
 
   const isPreview = import.meta.env.DEV && id.startsWith("preview-");
-  const canonicalUrl = `https://www.8bloggen.com/blogs/${id}`;
+  const canonicalUrl = `https://8history.com/blogs/${id}`;
   const imageUrl = blog.image
     ? resolveImageUrl(blog.image)
     : undefined;
@@ -82,7 +65,7 @@ const BlogView = () => {
     "publisher": {
       "@type": "Organization",
       "name": "8bloggen",
-      "url": "https://www.8bloggen.com"
+      "url": "https://8history.com"
     }
   };
 
@@ -98,11 +81,10 @@ const BlogView = () => {
         jsonLd={blogJsonLd}
       />
       <article className="mx-auto max-w-[65ch]">
-        <button onClick={() => navigate(isPreview ? "/" : "/blogs")}
-          className="text-sm text-[#004c41] hover:underline">
-          &larr; {isPreview ? "Back to homepage" : "Community blogs"}
-        </button>
-        <header className="mt-7 mb-6">
+        <Link to={archive} className="inline-flex min-h-11 items-center text-sm text-[#004c41] hover:underline">
+          ← Community blogs
+        </Link>
+        <header className="mt-4 mb-7">
           <h1 className="font-editorial text-4xl sm:text-5xl leading-tight tracking-tight break-words">{blog.title}</h1>
           <div className="mt-3 flex flex-wrap gap-x-4 text-sm text-[#506274]">
             {blog.author?.name && <span>By {blog.author.name}</span>}
@@ -110,10 +92,15 @@ const BlogView = () => {
               <time dateTime={blog.createdAt}>{readerDate.format(new Date(blog.createdAt))}</time>}
           </div>
         </header>
-        {imageUrl && <img src={imageUrl} alt="" className="mb-7 w-full rounded-md" />}
-        <div className="prose max-w-none break-words prose-a:text-[#004c41]"
+        {imageUrl && <img src={imageUrl} alt="" onError={event => { event.currentTarget.hidden = true; }} className="mb-7 w-full rounded-lg" />}
+        <div className="prose max-w-none break-words text-lg leading-relaxed [&_p+p]:mt-5 [&_a]:underline prose-a:text-[#004c41]"
           dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(blog.content) }} />
-        {!!blog.tags?.length && <p className="mt-8 border-t border-[#d2ddd2] pt-4 text-sm text-[#506274]">{blog.tags.join(" · ")}</p>}
+        {!!blog.tags?.length && <nav aria-label="Related tags" className="mt-9 flex flex-wrap gap-2 border-t border-[#d2ddd2] pt-5">
+          {[...new Set(blog.tags)].filter(Boolean).map(tag =>
+            <Link key={tag} className="rounded-full bg-[#edf4ee] px-4 py-3 text-sm text-[#004c41] hover:underline [overflow-wrap:anywhere]"
+              to={"/blogs?tag=" + encodeURIComponent(tag)}>{tag}</Link>
+          )}
+        </nav>}
       </article>
     </div>
   );

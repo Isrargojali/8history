@@ -64,7 +64,7 @@ export default function Contact() {
             newErrors.articleUrl = "Please enter a valid link starting with http:// or https://.";
           }
         } catch {
-          newErrors.articleUrl = "Please enter a valid URL (e.g. https://www.8bloggen.com/articles/sample).";
+          newErrors.articleUrl = "Please enter a valid URL (e.g. https://8history.com/articles/sample).";
         }
       }
     }
@@ -171,7 +171,7 @@ export default function Contact() {
   return (
     <>
       <SEO title="Contact 8bloggen" description="Contact the 8bloggen editorial team with a question, a correction, or an idea for a contribution."
-        canonicalUrl="https://www.8bloggen.com/contact" ogType="website" />
+        canonicalUrl="https://8history.com/contact" ogType="website" />
       <header className="border-b border-[#d2ddd2] bg-[#edf4ee] px-5 py-8 sm:py-12">
         <div className="mx-auto max-w-[65ch]">
           <span className="home-kicker">Contact 8bloggen</span>

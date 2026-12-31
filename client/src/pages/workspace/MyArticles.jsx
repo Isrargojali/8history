@@ -108,38 +108,38 @@ export default function MyArticles() {
   return (
     <div className="space-y-6">
       {/* Header and New Article CTA */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold font-editorial text-slate-900 flex items-center gap-2">
             {isOrgWorkspace ? (
               <>
                 <FaBuilding className="text-blue-600 text-xl shrink-0" aria-hidden="true" />
-                <span>{activeWorkspace.orgName} Articles</span>
+                <span>{activeWorkspace.org?.name || "Organization"} stories</span>
               </>
             ) : (
-              <span>My Articles</span>
+              <span>My stories</span>
             )}
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            {isOrgWorkspace
-              ? `Editorial drafts and reference submissions published under ${activeWorkspace.orgName}.`
-              : "Manage your draft submissions, track editorial status, and document regional reference topics."}
-          </p>
+
         </div>
 
         <Link
           to="/workspace/articles/new"
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition shadow-xs cursor-pointer"
+          className="inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition shadow-xs cursor-pointer"
         >
           <FaPlus />
-          <span>New Article Draft</span>
+          <span>Write a story</span>
         </Link>
       </div>
 
       {/* Tabs and Search Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-3">
         {/* Filter Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Article status filter tabs">
+        <select aria-label="Filter by status" className="rounded-lg border border-slate-200 bg-white px-3 sm:hidden"
+          value={activeTab} onChange={event => handleTabChange(event.target.value)}>
+          {FILTER_TABS.map(tab => <option key={tab.key} value={tab.key}>{tab.key === "ALL" ? "All stories" : tab.label}</option>)}
+        </select>
+        <div className="hidden sm:flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Article status filter tabs">
           {FILTER_TABS.map((tab) => {
             const isActive = activeTab === tab.key;
             return (
@@ -151,7 +151,7 @@ export default function MyArticles() {
                 onClick={() => handleTabChange(tab.key)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                   isActive
-                    ? "bg-slate-900 text-white shadow-2xs"
+                    ? "bg-blue-600 text-white shadow-2xs"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 }`}
               >
@@ -181,7 +181,7 @@ export default function MyArticles() {
       )}
 
       {/* Articles Table / Cards */}
-      <div className="bg-white rounded-xl border border-[#D8E0EA] shadow-2xs overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-slate-400 text-sm">
             Loading articles...

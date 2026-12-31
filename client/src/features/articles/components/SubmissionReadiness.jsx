@@ -43,17 +43,17 @@ export default function SubmissionReadiness({
     {
       label: "Article title added",
       passed: hasTitle,
-      hint: "Enter a descriptive title for this regional reference topic"
+      hint: "Give your story a title"
     },
     {
-      label: "Controlled category selected",
+      label: "Category selected",
       passed: hasCategory,
-      hint: "Select one of the six Gilgit-Baltistan categories"
+      hint: "Choose a category"
     },
     {
       label: "Article content written",
       passed: hasContent,
-      hint: "Provide factual body content documenting the topic"
+      hint: "Write the body of your story"
     },
     {
       label: "At least 2 sources attached",
@@ -63,7 +63,7 @@ export default function SubmissionReadiness({
     {
       label: "Source details complete",
       passed: sources.length > 0 && sourcesComplete,
-      hint: sources.length === 0 ? "Add web or oral sources" : "All source fields properly filled"
+      hint: sources.length === 0 ? "Add web or oral sources" : "Complete the missing source fields"
     }
   ];
 
@@ -72,11 +72,9 @@ export default function SubmissionReadiness({
       <div className="flex items-center justify-between pb-3 border-b border-slate-200">
         <div>
           <h4 className="text-sm font-bold text-slate-900">
-            Submission Readiness Checklist
+            Before you submit
           </h4>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Review requirements before submitting into the editorial review boundary.
-          </p>
+
         </div>
 
         {/* Live saving indicator */}
@@ -107,7 +105,7 @@ export default function SubmissionReadiness({
                   item.passed ? "text-slate-800" : "text-slate-500"
                 }`}
               >
-                {item.label}
+                <span className="sr-only">{item.passed ? "Complete. " : "Required. "}</span>{item.label}
               </span>
               {!item.passed && (
                 <p className="text-[11px] text-slate-400 mt-0.5">{item.hint}</p>
@@ -187,7 +185,7 @@ export default function SubmissionReadiness({
 
       {!isReady && (
         <p className="text-[11px] text-slate-400 text-center">
-          Draft saving is always available. You can save with zero sources and continue writing at any time.
+          You can save a draft without sources.
         </p>
       )}
     </div>

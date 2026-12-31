@@ -1,16 +1,28 @@
-version: '3.8'
-
 services:
   server:
     build: ./server
     container_name: 8bloggen-server
     restart: unless-stopped
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5000:5000"
     env_file:
       - .env
+    environment:
+      NODE_ENV: production
+      SITE_URL: https://8history.com
+      ALLOWED_ORIGINS: https://8history.com,https://www.8history.com
+      MEDIA_STORAGE_PROVIDER: vps-disk
+      LOCAL_MEDIA_PATH: /app/media
+      LOCAL_MEDIA_PUBLIC_URL: /media
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/api/ready').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
     volumes:
       - ./server/uploads:/app/uploads
+      - article_media:/app/media
     networks:
       - app-network
 
@@ -19,11 +31,14 @@ services:
     container_name: 8bloggen-client
     restart: unless-stopped
     ports:
-      - "3008:80"
+      - "127.0.0.1:3008:80"
     depends_on:
       - server
     networks:
       - app-network
+
+volumes:
+  article_media:
 
 networks:
   app-network:

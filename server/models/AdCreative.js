@@ -36,6 +36,7 @@ const AdCreativeSchema = new mongoose.Schema(
       required: true,
       trim: true
     },
+    blogId: { type: mongoose.Schema.Types.ObjectId, ref: "Blog" },
     mediaAssetId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "MediaAsset"

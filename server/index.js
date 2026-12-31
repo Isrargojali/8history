@@ -141,14 +141,13 @@ app.use("/media", express.static(vpsMediaRoot, {
 }));
 
 const nestedVpsMediaDir = path.join(vpsMediaRoot, "media");
-if (fs.existsSync(nestedVpsMediaDir)) {
-  app.use("/media", express.static(nestedVpsMediaDir, {
-    maxAge: "30d",
-    immutable: false,
-    dotfiles: "ignore",
-    fallthrough: true
-  }));
-}
+// A fresh volume gets its nested media directory on the first upload.
+app.use("/media", express.static(nestedVpsMediaDir, {
+  maxAge: "30d",
+  immutable: false,
+  dotfiles: "ignore",
+  fallthrough: true
+}));
 
 // Health & Readiness Endpoints (Phase 10 Parts 7 & 8)
 app.use("/api", healthRoutes);
@@ -210,7 +209,7 @@ if (fs.existsSync(clientBuildPath)) {
     const indexPath = path.join(clientBuildPath, "index.html");
     try {
       const rawHtml = fs.readFileSync(indexPath, "utf8");
-      const baseUrl = (process.env.SITE_URL || process.env.BASE_URL || "https://www.8bloggen.com").replace(/\/+$/, "");
+      const baseUrl = (process.env.SITE_URL || process.env.BASE_URL || "https://8history.com").replace(/\/+$/, "");
       const isDbReady = mongoose.connection?.readyState === 1;
 
       let seoData = null;

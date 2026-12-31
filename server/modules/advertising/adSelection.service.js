@@ -36,7 +36,7 @@ class AdSelectionService {
       .populate({
         path: "creativeIds",
         match: { status: CREATIVE_STATUSES.ACTIVE },
-        populate: { path: "mediaAssetId" }
+        populate: [{ path: "mediaAssetId" }, { path: "blogId", select: "image" }]
       })
       .sort({ priority: -1, updatedAt: -1 });
 
@@ -74,7 +74,7 @@ class AdSelectionService {
 
       // Must have at least one active creative
       const activeCreatives = (campaign.creativeIds || []).filter(
-        (c) => c && c.status === CREATIVE_STATUSES.ACTIVE
+        (c) => c && c.blogId !== null && c.status === CREATIVE_STATUSES.ACTIVE
       );
 
       if (activeCreatives.length === 0) {
@@ -112,7 +112,13 @@ class AdSelectionService {
     // 5. Construct Safe Sanitized Public Ad Payload
     // Never leak advertiser email, notes, billing rates, or admin internals
     let mediaPayload = null;
-    if (selectedCreative.mediaAssetId) {
+    if (selectedCreative.blogId?.image) {
+      const image = selectedCreative.blogId.image;
+      mediaPayload = {
+        url: /^(https?:\/\/|\/)/.test(image) ? image : "/uploads/" + image,
+        altText: selectedCreative.altText || selectedCreative.headline
+      };
+    } else if (selectedCreative.mediaAssetId) {
       const media = selectedCreative.mediaAssetId;
       mediaPayload = {
         url: media.variants?.card?.url || media.variants?.large?.url || media.url,

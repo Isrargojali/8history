@@ -108,7 +108,7 @@ export default function CreateOrganizationModal({ isOpen, onClose, onCreated }) 
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Gilgit Times Reference Institute"
+              placeholder="Organization name"
               className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
@@ -123,7 +123,7 @@ export default function CreateOrganizationModal({ isOpen, onClose, onCreated }) 
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Explain the institution's scope, focus areas, and documentation background..."
+              placeholder="What does your organization do?"
               className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
             />
           </div>
@@ -151,7 +151,7 @@ export default function CreateOrganizationModal({ isOpen, onClose, onCreated }) 
                 type="text"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                placeholder="e.g. Gilgit, Hunza, Skardu"
+                placeholder="City or region"
                 className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>

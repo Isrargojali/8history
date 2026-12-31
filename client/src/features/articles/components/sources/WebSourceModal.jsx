@@ -120,7 +120,7 @@ export default function WebSourceModal({
                 {initialData ? "Edit Web Source" : "Add Web Source"}
               </h3>
               <p className="text-xs text-slate-500">
-                Online archives, institutional repositories, government gazettes, or research papers.
+                Link to the original publication.
               </p>
             </div>
           </div>
@@ -137,7 +137,7 @@ export default function WebSourceModal({
         <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1" htmlFor="web-source-title">
-              Source Title / Publication Name <span className="text-red-500">*</span>
+              Source title <span className="text-red-500">*</span>
             </label>
             <input
               id="web-source-title"
@@ -159,7 +159,7 @@ export default function WebSourceModal({
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1" htmlFor="web-source-url">
-              URL Address <span className="text-red-500">*</span>
+              Web address <span className="text-red-500">*</span>
             </label>
             <input
               id="web-source-url"

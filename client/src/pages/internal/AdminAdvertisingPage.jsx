@@ -12,10 +12,8 @@ import {
   updateCampaign,
   activateCampaign,
   pauseCampaign,
-  cancelCampaign,
   listCreatives,
   createCreative,
-  updateCreative,
 } from "../../features/advertising/api/adsApi";
 import AdvertiserModal from "./advertising/AdvertiserModal";
 import CampaignModal from "./advertising/CampaignModal";
@@ -46,7 +44,7 @@ const ALL_PLACEMENTS = [
   { key: "ARTICLE_BEFORE_SOURCES", label: "Article (Before Sources)" },
   { key: "ARTICLE_AFTER_INTRO", label: "Article (After Intro)" },
   { key: "HOME_AFTER_LATEST", label: "Home (After Latest References)" },
-  { key: "HOME_AFTER_FEATURED", label: "Home (After Featured Reference)" },
+  { key: "HOME_AFTER_FEATURED", label: "Homepage sidebar · Sponsored post" },
   { key: "CATEGORY_FEED_INLINE", label: "Category Archive (Inline)" },
   { key: "SEARCH_FEED_INLINE", label: "Search Results (Inline)" }
 ];
@@ -289,7 +287,11 @@ export default function AdminAdvertisingPage() {
         await updateCampaign(editingCampaign._id, payload);
         showNotification("Campaign updated successfully.");
       } else {
-        await createCampaign(payload);
+        const { campaign } = await createCampaign(payload);
+        if (campaign.placements.includes("HOME_AFTER_FEATURED")) {
+          setActiveTab("campaigns");
+          handleOpenCreatives(campaign);
+        }
         showNotification("Campaign created successfully.");
       }
       setShowCampaignModal(false);
@@ -321,17 +323,6 @@ export default function AdminAdvertisingPage() {
     }
   };
 
-  const handleCancelCampaign = async (id) => {
-    if (!window.confirm("Are you sure you want to cancel this campaign?")) return;
-    try {
-      setError(null);
-      await cancelCampaign(id);
-      showNotification("Campaign cancelled.");
-      loadData();
-    } catch (err) {
-      setError(err.response?.data?.error?.message || err.message || "Failed to cancel campaign.");
-    }
-  };
 
   // =========================================================================
   // CREATIVES HANDLERS
@@ -357,7 +348,12 @@ export default function AdminAdvertisingPage() {
       });
       showNotification("Creative added to campaign.");
       setShowCreativeModal(false);
-      handleOpenCreatives(activeCampaignCreatives);
+      if (activeCampaignCreatives.placements?.includes("HOME_AFTER_FEATURED")) {
+        setActiveCampaignCreatives(null);
+        setActiveTab("campaigns");
+      } else {
+        handleOpenCreatives(activeCampaignCreatives);
+      }
       loadData();
     } catch (err) {
       setError(err.response?.data?.error?.message || err.message || "Failed to save creative.");
@@ -374,48 +370,33 @@ export default function AdminAdvertisingPage() {
   };
 
   return (
-    <div className="flex-1 p-6 sm:p-8 space-y-8 max-w-7xl mx-auto w-full">
+    <div className="flex-1 px-4 py-7 sm:p-8 space-y-8 max-w-7xl mx-auto w-full">
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[var(--admin-border)] pb-6">
-          <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="text-[10px] uppercase font-mono tracking-widest text-[var(--admin-muted)] font-medium">
-                COMMERCIAL OPERATIONS
-              </span>
-              <span className="text-[var(--admin-border)]">&bull;</span>
-              <span className="text-[10px] uppercase font-mono tracking-widest text-[var(--admin-accent)] font-medium">
-                INVENTORY & SPONSORSHIPS
-              </span>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[var(--admin-surface)] border border-[var(--admin-border)] flex items-center justify-center text-[var(--admin-accent)] shadow-xs">
-                <FaBullhorn className="text-base" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-normal tracking-tight text-[var(--admin-text)] admin-heading-serif">
-                  Advertising & Sponsorships Desk
-                </h1>
-                <p className="text-xs text-[var(--admin-muted)] mt-0.5 leading-relaxed">
-                  Restrained, editorially independent ad inventory, contextual targeting, and direct-sold campaigns.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5 shrink-0">
+          <h1>Advertising</h1>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              onClick={() => {
+                handleOpenCampaignModal();
+                setCampaignForm(form => ({ ...form, placements: ["HOME_AFTER_FEATURED"], disclosureLabel: "Sponsored" }));
+              }}
+              className="px-4 py-2 rounded-lg bg-[var(--admin-accent)] text-white font-semibold text-xs cursor-pointer"
+            >
+              Sponsor a post
+            </button>
             <button
               onClick={() => handleOpenCampaignModal()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--admin-accent)] hover:bg-[var(--admin-accent-hover)] text-[#0B0D14] font-semibold text-xs transition shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white border border-[var(--admin-border)] text-[var(--admin-accent)] font-semibold text-xs transition shadow-sm cursor-pointer"
             >
               <FaPlus className="text-[10px]" />
-              <span>New Flight</span>
+              <span>New campaign</span>
             </button>
             <button
               onClick={() => handleOpenAdvertiserModal()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[var(--admin-control)] hover:bg-[#2c3342] text-[var(--admin-text)] border border-[var(--admin-border)] font-medium text-xs transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[var(--admin-control)] hover:bg-[var(--admin-surface-raised)] text-[var(--admin-text)] border border-[var(--admin-border)] font-medium text-xs transition cursor-pointer"
             >
               <FaPlus className="text-[10px]" />
-              <span>New Advertiser</span>
+              <span>New advertiser</span>
             </button>
           </div>
         </div>
@@ -424,7 +405,7 @@ export default function AdminAdvertisingPage() {
         {error && (
           <div className="p-4 rounded-xl bg-[var(--admin-danger-surface)] border border-[var(--admin-danger)]/40 text-[var(--admin-danger)] text-xs flex items-center justify-between shadow-xs">
             <span className="font-medium">{error}</span>
-            <button onClick={() => setError(null)} className="text-[var(--admin-danger)] hover:text-white p-1">
+            <button onClick={() => setError(null)} className="text-[var(--admin-danger)] hover:text-[var(--admin-text)] p-1">
               <FaTimes />
             </button>
           </div>
@@ -432,14 +413,14 @@ export default function AdminAdvertisingPage() {
         {successMsg && (
           <div className="p-4 rounded-xl bg-[var(--admin-success-surface)] border border-[var(--admin-success)]/40 text-[var(--admin-success)] text-xs flex items-center justify-between shadow-xs">
             <span className="font-medium">{successMsg}</span>
-            <button onClick={() => setSuccessMsg(null)} className="text-[var(--admin-success)] hover:text-white p-1">
+            <button onClick={() => setSuccessMsg(null)} className="text-[var(--admin-success)] hover:text-[var(--admin-text)] p-1">
               <FaTimes />
             </button>
           </div>
         )}
 
         {/* Navigation Tabs Bar */}
-        <div className="flex items-center gap-8 border-b border-[var(--admin-border)]">
+        <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-8 whitespace-nowrap overflow-x-auto border-b border-[var(--admin-border)]">
           <button
             onClick={() => setActiveTab("overview")}
             className={`pb-3 text-xs font-medium border-b-2 transition flex items-center gap-2 cursor-pointer ${
@@ -448,7 +429,7 @@ export default function AdminAdvertisingPage() {
                 : "border-transparent text-[var(--admin-muted)] hover:text-[var(--admin-text)]"
             }`}
           >
-            <span>Overview &amp; Metrics</span>
+            <span>Overview</span>
           </button>
           <button
             onClick={() => setActiveTab("campaigns")}
@@ -458,8 +439,8 @@ export default function AdminAdvertisingPage() {
                 : "border-transparent text-[var(--admin-muted)] hover:text-[var(--admin-text)]"
             }`}
           >
-            <span>Campaign Flights</span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-[var(--admin-control)] text-[var(--admin-muted)]">
+            <span>Campaigns</span>
+            <span className="hidden sm:inline px-2 py-0.5 rounded-full text-[10px] bg-[var(--admin-control)] text-[var(--admin-muted)]">
               {campaigns.length}
             </span>
           </button>
@@ -471,8 +452,8 @@ export default function AdminAdvertisingPage() {
                 : "border-transparent text-[var(--admin-muted)] hover:text-[var(--admin-text)]"
             }`}
           >
-            <span>Advertiser Directory</span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-[var(--admin-control)] text-[var(--admin-muted)]">
+            <span>Advertisers</span>
+            <span className="hidden sm:inline px-2 py-0.5 rounded-full text-[10px] bg-[var(--admin-control)] text-[var(--admin-muted)]">
               {advertisers.length}
             </span>
           </button>
@@ -481,7 +462,7 @@ export default function AdminAdvertisingPage() {
         {/* Loading State Spinner */}
         {loading && (
           <div className="p-12 text-center text-[var(--admin-muted)] text-xs bg-[var(--admin-surface)] border border-[var(--admin-border)] rounded-2xl">
-            Loading commercial data and performance statistics...
+            Loading ads…
           </div>
         )}
 
@@ -489,11 +470,11 @@ export default function AdminAdvertisingPage() {
         {!loading && activeTab === "overview" && (
           <div className="space-y-8">
             {/* KPI Cards Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-5 rounded-[16px] bg-[var(--admin-surface)] border border-[var(--admin-border)] hover:border-[#384052] transition flex flex-col justify-between shadow-xs">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="p-3 sm:p-5 rounded-[16px] bg-[var(--admin-surface)] border border-[var(--admin-border)] hover:border-[var(--admin-border)] transition flex flex-col justify-between shadow-xs">
                 <div className="flex items-center justify-between text-[var(--admin-muted)] text-xs">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--admin-muted)] font-medium">
-                    Active Flights
+                  <span className="text-[11px] uppercase tracking-wider text-[var(--admin-muted)] font-medium">
+                    Active
                   </span>
                   <div className="w-8 h-8 rounded-lg bg-[var(--admin-surface-raised)] border border-[var(--admin-border)] flex items-center justify-center text-[var(--admin-accent)]">
                     <FaBullhorn className="text-xs" />
@@ -502,18 +483,17 @@ export default function AdminAdvertisingPage() {
                 <div className="mt-4">
                   <div className="text-3xl font-normal text-[var(--admin-text)] admin-heading-serif">
                     {summary?.activeCampaigns || 0}
-                    <span className="text-xs font-mono font-normal text-[var(--admin-muted)] ml-2">
+                    <span className="text-xs font-normal text-[var(--admin-muted)] ml-2">
                       / {summary?.totalCampaigns || 0} total
                     </span>
                   </div>
-                  <p className="text-[11px] text-[var(--admin-muted)] mt-1">Live direct-sold sponsorship inventory</p>
                 </div>
               </div>
 
-              <div className="p-5 rounded-[16px] bg-[var(--admin-surface)] border border-[var(--admin-border)] hover:border-[#384052] transition flex flex-col justify-between shadow-xs">
+              <div className="p-3 sm:p-5 rounded-[16px] bg-[var(--admin-surface)] border border-[var(--admin-border)] hover:border-[var(--admin-border)] transition flex flex-col justify-between shadow-xs">
                 <div className="flex items-center justify-between text-[var(--admin-muted)] text-xs">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--admin-muted)] font-medium">
-                    Total Delivered
+                  <span className="text-[11px] uppercase tracking-wider text-[var(--admin-muted)] font-medium">
+                    Impressions
                   </span>
                   <div className="w-8 h-8 rounded-lg bg-[var(--admin-surface-raised)] border border-[var(--admin-border)] flex items-center justify-center text-[var(--admin-accent)]">
                     <FaEye className="text-xs" />
@@ -523,14 +503,13 @@ export default function AdminAdvertisingPage() {
                   <div className="text-3xl font-normal text-[var(--admin-text)] admin-heading-serif">
                     {(summary?.totalImpressions || 0).toLocaleString()}
                   </div>
-                  <p className="text-[11px] text-[var(--admin-muted)] mt-1">Logged reader ad impressions</p>
                 </div>
               </div>
 
-              <div className="p-5 rounded-[16px] bg-[var(--admin-surface)] border border-[var(--admin-border)] hover:border-[#384052] transition flex flex-col justify-between shadow-xs">
+              <div className="p-3 sm:p-5 rounded-[16px] bg-[var(--admin-surface)] border border-[var(--admin-border)] hover:border-[var(--admin-border)] transition flex flex-col justify-between shadow-xs">
                 <div className="flex items-center justify-between text-[var(--admin-muted)] text-xs">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--admin-muted)] font-medium">
-                    Direct Engagements
+                  <span className="text-[11px] uppercase tracking-wider text-[var(--admin-muted)] font-medium">
+                    Clicks
                   </span>
                   <div className="w-8 h-8 rounded-lg bg-[var(--admin-surface-raised)] border border-[var(--admin-border)] flex items-center justify-center text-[var(--admin-accent)]">
                     <FaMousePointer className="text-xs" />
@@ -540,14 +519,13 @@ export default function AdminAdvertisingPage() {
                   <div className="text-3xl font-normal text-[var(--admin-text)] admin-heading-serif">
                     {(summary?.totalClicks || 0).toLocaleString()}
                   </div>
-                  <p className="text-[11px] text-[var(--admin-muted)] mt-1">Verified outbound reader clicks</p>
                 </div>
               </div>
 
-              <div className="p-5 rounded-[16px] bg-[var(--admin-surface)] border border-[var(--admin-border)] hover:border-[#384052] transition flex flex-col justify-between shadow-xs">
+              <div className="p-3 sm:p-5 rounded-[16px] bg-[var(--admin-surface)] border border-[var(--admin-border)] hover:border-[var(--admin-border)] transition flex flex-col justify-between shadow-xs">
                 <div className="flex items-center justify-between text-[var(--admin-muted)] text-xs">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--admin-muted)] font-medium">
-                    Average CTR
+                  <span className="text-[11px] uppercase tracking-wider text-[var(--admin-muted)] font-medium">
+                    CTR
                   </span>
                   <div className="w-8 h-8 rounded-lg bg-[var(--admin-surface-raised)] border border-[var(--admin-border)] flex items-center justify-center text-[var(--admin-accent)]">
                     <FaPercentage className="text-xs" />
@@ -557,7 +535,6 @@ export default function AdminAdvertisingPage() {
                   <div className="text-3xl font-normal text-[var(--admin-text)] admin-heading-serif">
                     {summary?.ctr || 0}%
                   </div>
-                  <p className="text-[11px] text-[var(--admin-muted)] mt-1">System-wide interaction conversion</p>
                 </div>
               </div>
             </div>
@@ -567,7 +544,7 @@ export default function AdminAdvertisingPage() {
               <div className="p-6 rounded-[16px] bg-[var(--admin-surface)] border border-[var(--admin-border)] space-y-5 shadow-sm animate-fadeIn">
                 <div className="flex items-center justify-between border-b border-[var(--admin-border)] pb-4">
                   <div>
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--admin-accent)] font-semibold">
+                    <span className="text-[10px] uppercase tracking-wider text-[var(--admin-accent)] font-semibold">
                       PERFORMANCE BREAKDOWN
                     </span>
                     <h3 className="text-lg font-normal text-[var(--admin-text)] admin-heading-serif mt-0.5">
@@ -576,7 +553,7 @@ export default function AdminAdvertisingPage() {
                   </div>
                   <button
                     onClick={() => setSelectedAnalytics(null)}
-                    className="text-xs px-3 py-1.5 rounded-lg bg-[var(--admin-control)] border border-[var(--admin-border)] text-[var(--admin-muted)] hover:text-white transition cursor-pointer"
+                    className="text-xs px-3 py-1.5 rounded-lg bg-[var(--admin-control)] border border-[var(--admin-border)] text-[var(--admin-muted)] hover:text-[var(--admin-text)] transition cursor-pointer"
                   >
                     Close Analytics
                   </button>
@@ -584,7 +561,7 @@ export default function AdminAdvertisingPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                   <div className="p-4 rounded-xl bg-[var(--admin-surface-raised)] border border-[var(--admin-border)]">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--admin-muted)] block">
+                    <span className="text-[10px] uppercase tracking-wider text-[var(--admin-muted)] block">
                       Impressions Delivered
                     </span>
                     <strong className="text-2xl text-[var(--admin-text)] admin-heading-serif font-normal block mt-1">
@@ -592,7 +569,7 @@ export default function AdminAdvertisingPage() {
                     </strong>
                   </div>
                   <div className="p-4 rounded-xl bg-[var(--admin-surface-raised)] border border-[var(--admin-border)]">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--admin-muted)] block">
+                    <span className="text-[10px] uppercase tracking-wider text-[var(--admin-muted)] block">
                       Outbound Clicks
                     </span>
                     <strong className="text-2xl text-[var(--admin-text)] admin-heading-serif font-normal block mt-1">
@@ -600,8 +577,8 @@ export default function AdminAdvertisingPage() {
                     </strong>
                   </div>
                   <div className="p-4 rounded-xl bg-[var(--admin-surface-raised)] border border-[var(--admin-border)]">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--admin-muted)] block">
-                      Flight CTR
+                    <span className="text-[10px] uppercase tracking-wider text-[var(--admin-muted)] block">
+                      CTR
                     </span>
                     <strong className="text-2xl text-[var(--admin-accent)] admin-heading-serif font-normal block mt-1">
                       {selectedAnalytics.ctr}%
@@ -611,13 +588,13 @@ export default function AdminAdvertisingPage() {
 
                 {selectedAnalytics.placements?.length > 0 && (
                   <div className="pt-2">
-                    <h4 className="text-xs font-mono uppercase tracking-wider text-[var(--admin-muted)] mb-3">
+                    <h4 className="text-xs uppercase tracking-wider text-[var(--admin-muted)] mb-3">
                       Placements Performance Allocation
                     </h4>
                     <div className="overflow-x-auto rounded-xl border border-[var(--admin-border)] bg-[var(--admin-input)]">
-                      <table className="w-full text-left text-xs border-collapse">
+                      <table className="desk-records w-full text-left text-xs border-collapse">
                         <thead>
-                          <tr className="border-b border-[var(--admin-border)] bg-[var(--admin-surface-raised)] text-[var(--admin-muted)] font-mono text-[10px] uppercase">
+                          <tr className="border-b border-[var(--admin-border)] bg-[var(--admin-surface-raised)] text-[var(--admin-muted)] text-[10px] uppercase">
                             <th className="py-2.5 px-4 font-semibold">Placement Slot</th>
                             <th className="py-2.5 px-4 font-semibold">Impressions</th>
                             <th className="py-2.5 px-4 font-semibold">Clicks</th>
@@ -627,10 +604,10 @@ export default function AdminAdvertisingPage() {
                         <tbody className="divide-y divide-[var(--admin-border)]">
                           {selectedAnalytics.placements.map((p) => (
                             <tr key={p.placement} className="text-[var(--admin-text)] hover:bg-[var(--admin-surface-raised)]/40 transition">
-                              <td className="py-2.5 px-4 font-mono text-xs">{p.placement}</td>
-                              <td className="py-2.5 px-4 font-mono text-xs">{p.impressions.toLocaleString()}</td>
-                              <td className="py-2.5 px-4 font-mono text-xs">{p.clicks.toLocaleString()}</td>
-                              <td className="py-2.5 px-4 font-mono text-xs text-[var(--admin-accent)] font-semibold">{p.ctr}%</td>
+                              <td data-label="Placement Slot" className="py-2.5 px-4 text-xs">{p.placement}</td>
+                              <td data-label="Impressions" className="py-2.5 px-4 text-xs">{p.impressions.toLocaleString()}</td>
+                              <td data-label="Clicks" className="py-2.5 px-4 text-xs">{p.clicks.toLocaleString()}</td>
+                              <td data-label="CTR" className="py-2.5 px-4 text-xs text-[var(--admin-accent)] font-semibold">{p.ctr}%</td>
                             </tr>
                           ))}
                         </tbody>
@@ -645,12 +622,12 @@ export default function AdminAdvertisingPage() {
             <div className="p-6 rounded-2xl bg-[var(--admin-surface)] border-l-4 border-l-[var(--admin-accent)] border-y border-r border-[var(--admin-border)] space-y-2.5 text-xs shadow-xs">
               <div className="flex items-center gap-2 text-[var(--admin-accent)]">
                 <FaShieldAlt className="text-sm" />
-                <h4 className="font-mono font-bold uppercase tracking-wider text-[11px] text-[var(--admin-text)]">
-                  Mandatory Editorial Integrity &amp; Commercial Separation Policy
+                <h4 className="font-bold uppercase tracking-wider text-[11px] text-[var(--admin-text)]">
+                  Editorial independence
                 </h4>
               </div>
               <p className="text-[var(--admin-muted)] leading-relaxed text-xs">
-                Advertising and commercial relationships on 8bloggen are strictly compartmentalized from the editorial desk. Advertisers and sponsors cannot purchase verified contributor status, elevated author trust tiers, organization accreditation, or moderation bypass. All commercial placements must carry legible public disclosures.
+                Label every sponsorship. Advertising does not affect verification, trust or moderation.
               </p>
             </div>
           </div>
@@ -667,18 +644,18 @@ export default function AdminAdvertisingPage() {
                   type="text"
                   value={campaignSearch}
                   onChange={(e) => setCampaignSearch(e.target.value)}
-                  placeholder="Search flight or advertiser..."
+                  placeholder="Search campaign or advertiser..."
                   className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[var(--admin-input)] border border-[var(--admin-border)] text-[var(--admin-text)] placeholder-[var(--admin-muted)]/50 text-xs focus:outline-hidden focus:border-[var(--admin-accent)] transition"
                 />
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="grid gap-2 lg:flex lg:items-center">
                 <div className="flex items-center gap-1.5">
-                  <FaFilter className="text-[10px] text-[var(--admin-muted)]" />
+                  <FaFilter className="hidden lg:block text-[10px] text-[var(--admin-muted)]" />
                   <select
-                    value={campaignStatusFilter}
+                    aria-label="Filter by status" value={campaignStatusFilter}
                     onChange={(e) => setCampaignStatusFilter(e.target.value)}
-                    className="px-2.5 py-1.5 rounded-lg bg-[var(--admin-input)] border border-[var(--admin-border)] text-[var(--admin-text)] text-xs focus:outline-hidden focus:border-[var(--admin-accent)] transition"
+                    className="w-full lg:w-auto px-2.5 py-1.5 rounded-lg bg-[var(--admin-input)] border border-[var(--admin-border)] text-[var(--admin-text)] text-xs focus:outline-hidden focus:border-[var(--admin-accent)] transition"
                   >
                     <option value="ALL">All Statuses</option>
                     <option value="ACTIVE">ACTIVE</option>
@@ -690,9 +667,9 @@ export default function AdminAdvertisingPage() {
                 </div>
 
                 <select
-                  value={campaignPlacementFilter}
+                  aria-label="Filter by placement" value={campaignPlacementFilter}
                   onChange={(e) => setCampaignPlacementFilter(e.target.value)}
-                  className="px-2.5 py-1.5 rounded-lg bg-[var(--admin-input)] border border-[var(--admin-border)] text-[var(--admin-text)] text-xs focus:outline-hidden focus:border-[var(--admin-accent)] transition"
+                  className="w-full lg:w-auto px-2.5 py-1.5 rounded-lg bg-[var(--admin-input)] border border-[var(--admin-border)] text-[var(--admin-text)] text-xs focus:outline-hidden focus:border-[var(--admin-accent)] transition"
                 >
                   <option value="ALL">All Placements</option>
                   {ALL_PLACEMENTS.map((p) => (
@@ -702,7 +679,7 @@ export default function AdminAdvertisingPage() {
                   ))}
                 </select>
 
-                <span className="text-[11px] font-mono text-[var(--admin-muted)] ml-1">
+                <span className="hidden lg:inline whitespace-nowrap text-xs text-[var(--admin-muted)] ml-1">
                   Showing {filteredCampaigns.length} of {campaigns.length}
                 </span>
               </div>
@@ -710,14 +687,14 @@ export default function AdminAdvertisingPage() {
 
             {/* Campaigns Table */}
             <div className="overflow-x-auto rounded-[16px] border border-[var(--admin-border)] bg-[var(--admin-surface)] shadow-xs">
-              <table className="w-full text-left text-xs border-collapse">
+              <table className="desk-records w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-[var(--admin-border)] bg-[var(--admin-surface-raised)] text-[var(--admin-muted)] font-mono uppercase text-[10px] tracking-wider">
-                    <th className="py-3 px-4 font-semibold">Campaign Details</th>
-                    <th className="py-3 px-4 font-semibold">Advertiser Partner</th>
+                  <tr className="border-b border-[var(--admin-border)] bg-[var(--admin-surface-raised)] text-[var(--admin-muted)] uppercase text-[10px] tracking-wider">
+                    <th className="py-3 px-4 font-semibold">Campaign</th>
+                    <th className="py-3 px-4 font-semibold">Advertiser</th>
                     <th className="py-3 px-4 font-semibold">Status</th>
-                    <th className="py-3 px-4 font-semibold">Inventory Placements</th>
-                    <th className="py-3 px-4 font-semibold">Flight Window</th>
+                    <th className="py-3 px-4 font-semibold">Placements</th>
+                    <th className="py-3 px-4 font-semibold">Dates</th>
                     <th className="py-3 px-4 font-semibold text-center">Priority</th>
                     <th className="py-3 px-4 text-right font-semibold">Actions</th>
                   </tr>
@@ -727,7 +704,7 @@ export default function AdminAdvertisingPage() {
                     <tr>
                       <td colSpan={7} className="py-12 text-center text-[var(--admin-muted)] space-y-2">
                         <FaBullhorn className="text-2xl mx-auto opacity-30 text-[var(--admin-muted)] mb-2" />
-                        <p className="font-medium text-[var(--admin-text)]">No commercial flights found.</p>
+                        <p className="font-medium text-[var(--admin-text)]">No campaigns found.</p>
                         <p className="text-[11px] text-[var(--admin-muted)]">
                           {campaignSearch || campaignStatusFilter !== "ALL" || campaignPlacementFilter !== "ALL"
                             ? "Try adjusting your search query or filter parameters."
@@ -738,50 +715,50 @@ export default function AdminAdvertisingPage() {
                   ) : (
                     filteredCampaigns.map((camp) => (
                       <tr key={camp._id} className="hover:bg-[var(--admin-surface-raised)]/50 text-[var(--admin-text)] transition">
-                        <td className="py-3.5 px-4">
-                          <strong className="block text-white font-medium text-xs">{camp.name}</strong>
-                          <span className="text-[10px] text-[var(--admin-muted)] font-mono mt-0.5 block">
-                            {camp.creativeIds?.length || 0} creative asset(s) &bull; {camp.disclosureLabel}
+                        <td data-label="Campaign" className="py-3.5 px-4">
+                          <strong className="block text-[var(--admin-text)] font-medium text-xs">{camp.name}</strong>
+                          <span className="text-[10px] text-[var(--admin-muted)] mt-0.5 block">
+                            {camp.creativeIds?.length || 0} {camp.creativeIds?.length === 1 ? "ad" : "ads"} &bull; {camp.disclosureLabel}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-[var(--admin-muted)] font-medium">
+                        <td data-label="Advertiser" className="py-3.5 px-4 text-[var(--admin-muted)] font-medium">
                           {camp.advertiserId?.name || "Unknown Partner"}
                         </td>
-                        <td className="py-3.5 px-4">
+                        <td data-label="Status" className="py-3.5 px-4">
                           <span
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase font-mono tracking-wider ${
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                               camp.status === "ACTIVE"
-                                ? "bg-[#0F2425] text-[#3BC9A0] border border-[#3BC9A0]/30"
+                                ? "bg-[var(--admin-success-surface)] text-[var(--admin-success)] border border-[var(--admin-success)]/30"
                                 : camp.status === "PAUSED"
-                                ? "bg-[#292520] text-[#F4A125] border border-[#F4A125]/30"
+                                ? "bg-[var(--admin-selected)] text-[var(--admin-accent)] border border-[var(--admin-accent)]/30"
                                 : camp.status === "SCHEDULED"
-                                ? "bg-[#142033] text-[#60A5FA] border border-[#60A5FA]/30"
-                                : "bg-[#181D26] text-[var(--admin-muted)] border border-[var(--admin-border)]"
+                                ? "bg-[var(--admin-surface-raised)] text-[var(--admin-accent)] border border-[var(--admin-accent)]/30"
+                                : "bg-[var(--admin-control)] text-[var(--admin-muted)] border border-[var(--admin-border)]"
                             }`}
                           >
                             <span
                               className={`w-1.5 h-1.5 rounded-full ${
                                 camp.status === "ACTIVE"
-                                  ? "bg-[#3BC9A0]"
+                                  ? "bg-[var(--admin-success)]"
                                   : camp.status === "PAUSED"
-                                  ? "bg-[#F4A125]"
+                                  ? "bg-[var(--admin-accent)]"
                                   : camp.status === "SCHEDULED"
-                                  ? "bg-[#60A5FA]"
+                                  ? "bg-[var(--admin-accent)]"
                                   : "bg-[var(--admin-muted)]"
                               }`}
                             />
                             <span>{camp.status}</span>
                           </span>
                         </td>
-                        <td className="py-3.5 px-4">
+                        <td data-label="Placements" className="py-3.5 px-4">
                           <div className="flex flex-wrap gap-1 max-w-xs">
                             {(camp.placements || []).length > 0 ? (
                               camp.placements.map((plc) => (
                                 <span
                                   key={plc}
-                                  className="px-1.5 py-0.5 rounded bg-[var(--admin-control)] text-[var(--admin-muted)] font-mono text-[9px] border border-[var(--admin-border)]"
+                                  className="px-1.5 py-0.5 rounded bg-[var(--admin-control)] text-[var(--admin-muted)] text-xs border border-[var(--admin-border)]"
                                 >
-                                  {plc.replace(/^ARTICLE_|^HOME_|^CATEGORY_FEED_|^SEARCH_FEED_/, "")}
+                                  {ALL_PLACEMENTS.find(item => item.key === plc)?.label || plc}
                                 </span>
                               ))
                             ) : (
@@ -789,16 +766,16 @@ export default function AdminAdvertisingPage() {
                             )}
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 text-[var(--admin-muted)] font-mono text-[11px] whitespace-nowrap">
+                        <td data-label="Dates" className="py-3.5 px-4 text-[var(--admin-muted)] text-[11px] whitespace-nowrap">
                           {new Date(camp.startAt).toLocaleDateString()} &rarr;{" "}
                           {new Date(camp.endAt).toLocaleDateString()}
                         </td>
-                        <td className="py-3.5 px-4 text-center">
-                          <span className="inline-block px-2 py-0.5 rounded bg-[var(--admin-control)] text-[var(--admin-accent)] font-mono font-bold text-[11px] border border-[var(--admin-border)]">
+                        <td data-label="Priority" className="py-3.5 px-4 text-center">
+                          <span className="inline-block px-2 py-0.5 rounded bg-[var(--admin-control)] text-[var(--admin-accent)] font-bold text-[11px] border border-[var(--admin-border)]">
                             {camp.priority}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
+                        <td data-label="Actions" className="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
                           <button
                             onClick={() => handleOpenCreatives(camp)}
                             className="px-2.5 py-1 rounded-md bg-[var(--admin-control)] text-xs text-[var(--admin-text)] hover:text-[var(--admin-accent)] hover:border-[var(--admin-accent)]/40 border border-[var(--admin-border)] transition cursor-pointer"
@@ -808,15 +785,15 @@ export default function AdminAdvertisingPage() {
                           </button>
                           <button
                             onClick={() => handleViewAnalytics(camp)}
-                            className="px-2.5 py-1 rounded-md bg-[var(--admin-control)] text-xs text-[var(--admin-text)] hover:text-[#3BC9A0] hover:border-[#3BC9A0]/40 border border-[var(--admin-border)] transition cursor-pointer"
-                            title="View Flight Performance"
+                            className="px-2.5 py-1 rounded-md bg-[var(--admin-control)] text-xs text-[var(--admin-text)] hover:text-[var(--admin-success)] hover:border-[var(--admin-success)]/40 border border-[var(--admin-border)] transition cursor-pointer"
+                            title="View performance"
                           >
                             Analytics
                           </button>
                           {camp.status === "ACTIVE" ? (
                             <button
                               onClick={() => handlePauseCampaign(camp._id)}
-                              className="px-2.5 py-1 rounded-md bg-[#292520] text-[#F4A125] text-xs hover:bg-[#3d3224] border border-[#F4A125]/30 transition cursor-pointer"
+                              className="px-2.5 py-1 rounded-md bg-[var(--admin-selected)] text-[var(--admin-accent)] text-xs hover:bg-[var(--admin-selected)] border border-[var(--admin-accent)]/30 transition cursor-pointer"
                               title="Pause Campaign"
                             >
                               Pause
@@ -824,7 +801,7 @@ export default function AdminAdvertisingPage() {
                           ) : camp.status === "PAUSED" || camp.status === "DRAFT" || camp.status === "SCHEDULED" ? (
                             <button
                               onClick={() => handleActivateCampaign(camp._id)}
-                              className="px-2.5 py-1 rounded-md bg-[#0F2425] text-[#3BC9A0] text-xs hover:bg-[#163537] border border-[#3BC9A0]/30 transition cursor-pointer"
+                              className="px-2.5 py-1 rounded-md bg-[var(--admin-success-surface)] text-[var(--admin-success)] text-xs hover:bg-[var(--admin-success-surface)] border border-[var(--admin-success)]/30 transition cursor-pointer"
                               title="Activate Campaign"
                             >
                               Activate
@@ -832,8 +809,8 @@ export default function AdminAdvertisingPage() {
                           ) : null}
                           <button
                             onClick={() => handleOpenCampaignModal(camp)}
-                            className="px-2.5 py-1 rounded-md bg-[var(--admin-control)] text-xs text-[var(--admin-text)] hover:text-white border border-[var(--admin-border)] transition cursor-pointer"
-                            title="Edit Campaign Details"
+                            className="px-2.5 py-1 rounded-md bg-[var(--admin-control)] text-xs text-[var(--admin-text)] hover:text-[var(--admin-text)] border border-[var(--admin-border)] transition cursor-pointer"
+                            title="Edit Campaign"
                           >
                             Edit
                           </button>
@@ -863,13 +840,13 @@ export default function AdminAdvertisingPage() {
                 />
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="grid gap-2 lg:flex lg:items-center">
                 <div className="flex items-center gap-1.5">
-                  <FaFilter className="text-[10px] text-[var(--admin-muted)]" />
+                  <FaFilter className="hidden lg:block text-[10px] text-[var(--admin-muted)]" />
                   <select
-                    value={advertiserStatusFilter}
+                    aria-label="Filter by status" value={advertiserStatusFilter}
                     onChange={(e) => setAdvertiserStatusFilter(e.target.value)}
-                    className="px-2.5 py-1.5 rounded-lg bg-[var(--admin-input)] border border-[var(--admin-border)] text-[var(--admin-text)] text-xs focus:outline-hidden focus:border-[var(--admin-accent)] transition"
+                    className="w-full lg:w-auto px-2.5 py-1.5 rounded-lg bg-[var(--admin-input)] border border-[var(--admin-border)] text-[var(--admin-text)] text-xs focus:outline-hidden focus:border-[var(--admin-accent)] transition"
                   >
                     <option value="ALL">All Account Statuses</option>
                     <option value="ACTIVE">ACTIVE</option>
@@ -878,7 +855,7 @@ export default function AdminAdvertisingPage() {
                   </select>
                 </div>
 
-                <span className="text-[11px] font-mono text-[var(--admin-muted)] ml-1">
+                <span className="hidden lg:inline whitespace-nowrap text-xs text-[var(--admin-muted)] ml-1">
                   Showing {filteredAdvertisers.length} of {advertisers.length}
                 </span>
               </div>
@@ -886,13 +863,13 @@ export default function AdminAdvertisingPage() {
 
             {/* Advertisers Table */}
             <div className="overflow-x-auto rounded-[16px] border border-[var(--admin-border)] bg-[var(--admin-surface)] shadow-xs">
-              <table className="w-full text-left text-xs border-collapse">
+              <table className="desk-records w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-[var(--admin-border)] bg-[var(--admin-surface-raised)] text-[var(--admin-muted)] font-mono uppercase text-[10px] tracking-wider">
-                    <th className="py-3 px-4 font-semibold">Commercial Partner</th>
-                    <th className="py-3 px-4 font-semibold">Account Slug</th>
-                    <th className="py-3 px-4 font-semibold">Digital Domain</th>
-                    <th className="py-3 px-4 font-semibold">Contact Point</th>
+                  <tr className="border-b border-[var(--admin-border)] bg-[var(--admin-surface-raised)] text-[var(--admin-muted)] uppercase text-[10px] tracking-wider">
+                    <th className="py-3 px-4 font-semibold">Advertiser</th>
+                    <th className="py-3 px-4 font-semibold">Slug</th>
+                    <th className="py-3 px-4 font-semibold">Website</th>
+                    <th className="py-3 px-4 font-semibold">Contact</th>
                     <th className="py-3 px-4 font-semibold">Status</th>
                     <th className="py-3 px-4 text-right font-semibold">Actions</th>
                   </tr>
@@ -913,21 +890,21 @@ export default function AdminAdvertisingPage() {
                   ) : (
                     filteredAdvertisers.map((adv) => (
                       <tr key={adv._id} className="hover:bg-[var(--admin-surface-raised)]/50 text-[var(--admin-text)] transition">
-                        <td className="py-3.5 px-4 font-semibold text-white">
+                        <td data-label="Advertiser" className="py-3.5 px-4 font-semibold text-[var(--admin-text)]">
                           <div className="flex items-center gap-2">
                             <span>{adv.name}</span>
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 font-mono text-[11px] text-[var(--admin-muted)]">
+                        <td data-label="Slug" className="py-3.5 px-4 text-[11px] text-[var(--admin-muted)]">
                           {adv.slug}
                         </td>
-                        <td className="py-3.5 px-4 text-[var(--admin-muted)]">
+                        <td data-label="Website" className="py-3.5 px-4 text-[var(--admin-muted)]">
                           {adv.website ? (
                             <a
                               href={adv.website}
                               target="_blank"
                               rel="noreferrer"
-                              className="text-[var(--admin-accent)] hover:underline inline-flex items-center gap-1 font-mono text-[11px]"
+                              className="text-[var(--admin-accent)] hover:underline inline-flex items-center gap-1 text-[11px]"
                             >
                               <span>{adv.website.replace(/^https?:\/\//, "")}</span>
                               <FaExternalLinkAlt className="text-[9px]" />
@@ -936,8 +913,8 @@ export default function AdminAdvertisingPage() {
                             <span className="text-[var(--admin-muted)]/50">—</span>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 text-[var(--admin-muted)]">
-                          {adv.contactName ? <div className="text-white text-xs">{adv.contactName}</div> : null}
+                        <td data-label="Contact" className="py-3.5 px-4 text-[var(--admin-muted)]">
+                          {adv.contactName ? <div className="text-[var(--admin-text)] text-xs">{adv.contactName}</div> : null}
                           {adv.contactEmail ? (
                             <div className="text-[11px] text-[var(--admin-muted)] font-mono">{adv.contactEmail}</div>
                           ) : null}
@@ -945,32 +922,32 @@ export default function AdminAdvertisingPage() {
                             <span className="text-[var(--admin-muted)]/50">—</span>
                           ) : null}
                         </td>
-                        <td className="py-3.5 px-4">
+                        <td data-label="Status" className="py-3.5 px-4">
                           <span
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase font-mono tracking-wider ${
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                               adv.status === "ACTIVE"
-                                ? "bg-[#0F2425] text-[#3BC9A0] border border-[#3BC9A0]/30"
+                                ? "bg-[var(--admin-success-surface)] text-[var(--admin-success)] border border-[var(--admin-success)]/30"
                                 : adv.status === "SUSPENDED"
-                                ? "bg-[#2B181C] text-[#F87171] border border-[#F87171]/30"
-                                : "bg-[#181D26] text-[var(--admin-muted)] border border-[var(--admin-border)]"
+                                ? "bg-[var(--admin-danger-surface)] text-[var(--admin-danger)] border border-[var(--admin-danger)]/30"
+                                : "bg-[var(--admin-control)] text-[var(--admin-muted)] border border-[var(--admin-border)]"
                             }`}
                           >
                             <span
                               className={`w-1.5 h-1.5 rounded-full ${
                                 adv.status === "ACTIVE"
-                                  ? "bg-[#3BC9A0]"
+                                  ? "bg-[var(--admin-success)]"
                                   : adv.status === "SUSPENDED"
-                                  ? "bg-[#F87171]"
+                                  ? "bg-[var(--admin-danger)]"
                                   : "bg-[var(--admin-muted)]"
                               }`}
                             />
                             <span>{adv.status}</span>
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-right">
+                        <td data-label="Actions" className="py-3.5 px-4 text-right">
                           <button
                             onClick={() => handleOpenAdvertiserModal(adv)}
-                            className="px-2.5 py-1 rounded-md bg-[var(--admin-control)] text-xs text-[var(--admin-text)] hover:text-white border border-[var(--admin-border)] transition cursor-pointer"
+                            className="px-2.5 py-1 rounded-md bg-[var(--admin-control)] text-xs text-[var(--admin-text)] hover:text-[var(--admin-text)] border border-[var(--admin-border)] transition cursor-pointer"
                           >
                             Edit
                           </button>
@@ -1010,6 +987,7 @@ export default function AdminAdvertisingPage() {
           onCloseList={() => setActiveCampaignCreatives(null)}
           creativesList={creativesList}
           onOpenCreateCreative={() => {
+            setError(null);
             setCreativeForm({
               type: "IMAGE",
               headline: "",
@@ -1024,6 +1002,7 @@ export default function AdminAdvertisingPage() {
           onCloseCreateCreative={() => setShowCreativeModal(false)}
           creativeForm={creativeForm}
           setCreativeForm={setCreativeForm}
+          error={error}
           onSaveCreative={handleSaveCreative}
         />
       </div>

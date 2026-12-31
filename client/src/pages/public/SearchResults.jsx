@@ -125,7 +125,7 @@ export default function SearchResults() {
     <div className="voices-home flex-1">
       <SEO title={q ? `Search: "${q}"` : "Search stories"}
         description="Search community stories and sourced articles by place or topic."
-        canonicalUrl="https://www.8bloggen.com/search" noindex />
+        canonicalUrl="https://8history.com/search" noindex />
       <header className="home-hero">
         <h1><label htmlFor="story-search">Search stories</label></h1>
         <form role="search" onSubmit={handleSubmit}>

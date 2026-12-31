@@ -1,6 +1,7 @@
 // server/tests/phase10_13_1.test.js
 
 process.env.NODE_ENV = "test";
+process.env.JWT_SECRET = 'phase10-super-secure-jwt-test-secret-32-chars';
 
 const { test } = require("node:test");
 const assert = require("node:assert");

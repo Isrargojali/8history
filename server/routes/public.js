@@ -738,7 +738,7 @@ router.get("/contributors/:id", async (req, res) => {
  */
 router.get("/sitemap.xml", async (req, res) => {
   try {
-    const baseUrl = (process.env.SITE_URL || process.env.BASE_URL || "https://www.8bloggen.com").replace(/\/+$/, "");
+    const baseUrl = (process.env.SITE_URL || process.env.BASE_URL || "https://8history.com").replace(/\/+$/, "");
 
     let articlesPromise = Promise.resolve([]);
     let categoriesPromise = Promise.resolve([]);
@@ -859,7 +859,7 @@ router.get("/sitemap.xml", async (req, res) => {
  * Standard crawler policy
  */
 router.get("/robots.txt", (req, res) => {
-  const baseUrl = (process.env.SITE_URL || process.env.BASE_URL || "https://www.8bloggen.com").replace(/\/+$/, "");
+  const baseUrl = (process.env.SITE_URL || process.env.BASE_URL || "https://8history.com").replace(/\/+$/, "");
   const robots = `User-agent: *
 Allow: /
 Allow: /articles/
@@ -888,7 +888,7 @@ router.get("/meta", async (req, res) => {
     const rawPath = String(req.query.path || "").trim();
     const type = String(req.query.type || "").trim();
     const slug = String(req.query.slug || "").trim();
-    const baseUrl = (process.env.SITE_URL || process.env.BASE_URL || "https://www.8bloggen.com").replace(/\/+$/, "");
+    const baseUrl = (process.env.SITE_URL || process.env.BASE_URL || "https://8history.com").replace(/\/+$/, "");
 
     const isDbReady = mongoose.connection?.readyState === 1;
 

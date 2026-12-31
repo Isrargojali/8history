@@ -60,19 +60,30 @@ export default function Blogs() {
   return (
     <div className="voices-home flex-1 [overflow-wrap:anywhere]">
       <SEO title="Community blogs" description="Read personal stories from the 8bloggen community."
-        canonicalUrl="https://www.8bloggen.com/blogs" ogType="website" />
+        canonicalUrl="https://8history.com/blogs" ogType="website" />
       <header className="border-b border-[#d2ddd2] bg-[#edf4ee]">
         <div className="mx-auto max-w-4xl px-5 py-7 sm:px-8 sm:py-10">
-          <Link to="/" className="text-sm text-[#004c41] hover:underline">← Home</Link>
-          <h1 className="mt-4 mb-0!">Community stories</h1>
+          <span className="home-kicker">In their own words</span>
+          <h1 className="mb-0!">Community blogs</h1>
         </div>
       </header>
       <section aria-label="Community stories" className="mx-auto max-w-4xl px-5 py-7 sm:px-8 sm:py-10">
         {!loading && !failed && tags.length > 0 && (
-          <div role="group" aria-label="Filter stories by tag" className="topic-list">
+          <>
+          <label className="mb-5 flex items-center gap-4 text-sm font-medium md:hidden">
+            Tag
+            <select className="min-h-11 min-w-0 flex-1 rounded-lg border border-[#d2ddd2] bg-white px-3 text-base"
+              value={selectedTag} onChange={event => filterBy(event.target.value)}>
+              <option value="">All stories</option>
+              {selectedTag && !tags.includes(selectedTag) && <option>{selectedTag}</option>}
+              {tags.map(tag => <option key={tag}>{tag}</option>)}
+            </select>
+          </label>
+          <div role="group" aria-label="Filter stories by tag" className="topic-list max-md:hidden!">
             {["", ...tags].map(tag => <button key={tag} aria-pressed={tag === selectedTag}
               onClick={() => filterBy(tag)}>{tag || "All stories"}</button>)}
           </div>
+          </>
         )}
         {failed ? <div role="alert">
           <p>Community stories could not be loaded.</p>
@@ -88,10 +99,10 @@ export default function Blogs() {
           {!loading && <ul className="divide-y divide-[#d2ddd2]">
             {visible.map(blog => (
               <li key={blog._id} className="py-5 sm:py-6">
-                <article className="flex items-start gap-4">
+                <article className="group relative flex items-start gap-4 sm:items-center sm:gap-6">
                   <div className="min-w-0 flex-1">
-                    {!!blog.tags?.length && <small>{blog.tags.join(" · ")}</small>}
-                    <h2><Link className="block w-fit text-[clamp(23px,3vw,30px)]" to={`/blogs/${blog._id}`}>{blog.title}</Link></h2>
+                    {!!blog.tags?.length && <small className="story-category line-clamp-1">{blog.tags.join(" · ")}</small>}
+                    <h2><Link className="block w-fit text-[clamp(22px,3vw,29px)] after:absolute after:inset-0 group-hover:text-[#004c41]" state={{ tag: selectedTag }} to={`/blogs/${blog._id}`}>{blog.title}</Link></h2>
                     {blog.summary && <p className="mt-1 max-w-[65ch] line-clamp-2">{blog.summary}</p>}
                     <div className="mt-2 flex flex-wrap gap-x-3 text-sm text-[#506274]">
                       {blog.author?.name && <span>By {blog.author.name}</span>}
@@ -100,7 +111,7 @@ export default function Blogs() {
                   </div>
                   {blog.image && <img src={resolveImageUrl(blog.image)} alt="" loading="lazy"
                     onError={event => { event.currentTarget.hidden = true; }}
-                    className="size-16 shrink-0 rounded-md object-cover sm:size-24" />}
+                    className="size-20 shrink-0 rounded-lg object-cover sm:order-first sm:h-28 sm:w-36" />}
                 </article>
               </li>
             ))}

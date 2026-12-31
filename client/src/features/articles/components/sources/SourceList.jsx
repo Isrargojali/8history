@@ -1,7 +1,7 @@
 // client/src/features/articles/components/sources/SourceList.jsx
 
 import React, { useState } from "react";
-import { FaGlobe, FaUserFriends, FaPlus, FaCheckCircle, FaExclamationCircle } from "react-icons/fa";
+import { FaGlobe, FaUserFriends, FaCheckCircle, FaExclamationCircle } from "react-icons/fa";
 import SourceCard from "./SourceCard";
 import WebSourceModal from "./WebSourceModal";
 import OralSourceModal from "./OralSourceModal";
@@ -56,7 +56,7 @@ export default function SourceList({
         <div>
           <div className="flex items-center gap-2">
             <h3 className="text-base font-bold text-slate-900">
-              Evidence & Sources
+              Sources
             </h3>
             <span
               className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
@@ -68,19 +68,19 @@ export default function SourceList({
               {isSatisfied ? (
                 <>
                   <FaCheckCircle className="text-[10px]" aria-hidden="true" />
-                  {count} of 2 required sources added
+                  {count} / 2
                 </>
               ) : (
                 <>
                   <FaExclamationCircle className="text-[10px]" aria-hidden="true" />
-                  {count} of 2 required sources added
+                  {count} / 2
                 </>
               )}
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-1">
             {isSatisfied
-              ? "✓ Minimum sourcing requirements satisfied. You can add further citations if needed."
+              ? "Source minimum met."
               : `Add ${2 - count} more ${count === 1 ? "source" : "sources"} before submitting this article.`}
           </p>
         </div>
@@ -97,7 +97,7 @@ export default function SourceList({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition shadow-2xs cursor-pointer"
             >
               <FaGlobe aria-hidden="true" />
-              <span>+ Add web source</span>
+              <span>Web source</span>
             </button>
 
             <button
@@ -109,42 +109,14 @@ export default function SourceList({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg hover:bg-amber-100 transition shadow-2xs cursor-pointer"
             >
               <FaUserFriends aria-hidden="true" />
-              <span>+ Add oral/local source</span>
+              <span>Oral source</span>
             </button>
           </div>
         )}
       </div>
 
       {/* Sources List */}
-      {sources.length === 0 ? (
-        <div className="p-6 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/60 text-center">
-          <div className="mx-auto w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-2">
-            <FaPlus />
-          </div>
-          <p className="text-sm font-semibold text-slate-700">No sources added yet</p>
-          <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-            You can save this article as a draft without sources, but submission requires at least two verified citations (web records or oral/local testimonies).
-          </p>
-          {!disabled && (
-            <div className="flex justify-center gap-2 mt-4">
-              <button
-                type="button"
-                onClick={() => setWebModalOpen(true)}
-                className="px-3 py-1.5 text-xs font-semibold text-blue-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
-              >
-                + Web Source
-              </button>
-              <button
-                type="button"
-                onClick={() => setOralModalOpen(true)}
-                className="px-3 py-1.5 text-xs font-semibold text-amber-800 bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
-              >
-                + Oral / Local Source
-              </button>
-            </div>
-          )}
-        </div>
-      ) : (
+      {sources.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {sources.map((source) => (
             <SourceCard

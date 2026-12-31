@@ -59,7 +59,7 @@ export default function ContributorProfile() {
       })
     : null;
 
-  const canonicalUrl = `https://www.8bloggen.com/contributors/${contributor.slug || contributor._id}`;
+  const canonicalUrl = `https://8history.com/contributors/${contributor.slug || contributor._id}`;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -79,7 +79,7 @@ export default function ContributorProfile() {
             "@type": "ListItem",
             "position": 1,
             "name": "Reference Home",
-            "item": "https://www.8bloggen.com/"
+            "item": "https://8history.com/"
           },
           {
             "@type": "ListItem",

@@ -15,6 +15,17 @@ router.use(requirePlatformRole("admin"));
 // SUMMARY & ANALYTICS
 // =========================================================================
 
+const Blog = require("../models/Blog");
+
+router.get("/stories", async (req, res) => {
+  try {
+    const stories = await Blog.find().select("title createdAt").populate("author", "name").sort({ createdAt: -1 }).lean();
+    res.json({ stories });
+  } catch {
+    res.status(500).json({ error: { message: "Could not load stories." } });
+  }
+});
+
 router.get("/summary", async (req, res) => {
   try {
     const summary = await adAnalyticsService.getSummary();

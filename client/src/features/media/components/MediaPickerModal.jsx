@@ -88,22 +88,22 @@ export default function MediaPickerModal({
       aria-modal="true"
       aria-labelledby="picker-modal-title"
     >
-      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fadeIn">
+      <div className="bg-white border border-slate-200 rounded-xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fadeIn">
         {/* Header */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-stone-200 dark:border-stone-800">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200">
           <div>
-            <h2 id="picker-modal-title" className="text-lg sm:text-xl font-serif font-bold text-stone-900 dark:text-stone-100">
+            <h2 id="picker-modal-title" className="text-lg sm:text-xl font-serif font-bold text-slate-900">
               {title}
             </h2>
-            <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-              {organizationId ? "Organization Media Library" : "Personal Contributor Media"}
+            <p className="text-xs text-slate-500 mt-0.5">
+              {organizationId ? "Organization library" : "Personal library"}
             </p>
           </div>
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setIsUploadOpen(true)}
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary-hover rounded-lg transition"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition"
             >
               <FaCloudUploadAlt />
               <span className="hidden xs:inline">Upload New</span>
@@ -113,7 +113,7 @@ export default function MediaPickerModal({
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="p-2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition"
+              className="p-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition"
             >
               <FaTimes />
             </button>
@@ -121,18 +121,18 @@ export default function MediaPickerModal({
         </div>
 
         {/* Toolbar */}
-        <div className="px-4 sm:px-6 py-3 border-b border-stone-100 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-950/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 py-3 border-b border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-sm w-full">
-            <FaSearch className="absolute left-3 top-2.5 text-stone-400 text-xs" />
+            <FaSearch className="absolute left-3 top-2.5 text-slate-400 text-xs" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by filename, alt text, or caption..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-800 dark:text-stone-200 focus:outline-none focus:ring-1 focus:ring-primary"
+              placeholder="Search images"
+              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-600"
             />
           </div>
-          <span className="text-xs text-stone-500">
+          <span className="text-xs text-slate-500">
             {filteredAssets.length} {filteredAssets.length === 1 ? "asset" : "assets"} available
           </span>
         </div>
@@ -140,8 +140,8 @@ export default function MediaPickerModal({
         {/* Body / Grid */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 min-h-[260px]">
           {loading ? (
-            <div className="flex flex-col items-center justify-center h-64 text-stone-400">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-3"></div>
+            <div className="flex flex-col items-center justify-center h-64 text-slate-400">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mb-3"></div>
               <p className="text-xs">Loading media assets...</p>
             </div>
           ) : error ? (
@@ -150,20 +150,20 @@ export default function MediaPickerModal({
               <p className="text-sm font-medium">{error}</p>
             </div>
           ) : filteredAssets.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-64 text-stone-400 text-center">
+            <div className="flex flex-col items-center justify-center h-64 text-slate-400 text-center">
               <FaImage className="text-4xl mb-3 opacity-40" />
-              <p className="text-sm font-medium text-stone-600 dark:text-stone-400">
-                No media assets found
+              <p className="text-sm font-medium text-slate-600">
+                No images found
               </p>
-              <p className="text-xs text-stone-500 max-w-xs mt-1">
-                Upload images to attach to your articles, archival entries, or organization profile.
+              <p className="text-xs text-slate-500 max-w-xs mt-1">
+                Try a different search or add an image.
               </p>
               <button
                 type="button"
                 onClick={() => setIsUploadOpen(true)}
-                className="mt-4 px-4 py-2 text-xs font-semibold text-primary border border-primary/30 rounded-lg hover:bg-primary/5 transition"
+                className="mt-4 px-4 py-2 text-xs font-semibold text-blue-600 border border-blue-600/30 rounded-lg hover:bg-blue-600/5 transition"
               >
-                Upload an image now
+                Upload image
               </button>
             </div>
           ) : (
@@ -184,13 +184,13 @@ export default function MediaPickerModal({
                     role="button"
                     tabIndex={0}
                     aria-pressed={isSelected}
-                    className={`group relative rounded-lg overflow-hidden border transition cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-primary ${
+                    className={`group relative rounded-lg overflow-hidden border transition cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-blue-600 ${
                       isSelected
-                        ? "border-primary ring-2 ring-primary/40 bg-primary/5"
-                        : "border-stone-200 dark:border-stone-800 hover:border-stone-400 dark:hover:border-stone-600 bg-stone-50 dark:bg-stone-900"
+                        ? "border-blue-600 ring-2 ring-blue-600/40 bg-blue-600/5"
+                        : "border-slate-200 hover:border-slate-400 bg-slate-50"
                     }`}
                   >
-                    <div className="aspect-square w-full overflow-hidden bg-stone-100 dark:bg-stone-950 flex items-center justify-center">
+                    <div className="aspect-square w-full overflow-hidden bg-slate-100 flex items-center justify-center">
                       <img
                         src={thumbUrl}
                         alt={asset.altText || asset.originalFilename}
@@ -199,15 +199,15 @@ export default function MediaPickerModal({
                       />
                     </div>
                     {isSelected && (
-                      <div className="absolute top-2 right-2 bg-primary text-white rounded-full p-1 shadow">
+                      <div className="absolute top-2 right-2 bg-blue-600 text-white rounded-full p-1 shadow">
                         <FaCheck className="text-xs" />
                       </div>
                     )}
                     <div className="p-2">
-                      <p className="text-xs font-medium text-stone-900 dark:text-stone-100 truncate" title={asset.originalFilename}>
+                      <p className="text-xs font-medium text-slate-900 truncate" title={asset.originalFilename}>
                         {asset.originalFilename}
                       </p>
-                      <p className="text-[10px] text-stone-500 truncate mt-0.5">
+                      <p className="text-[10px] text-slate-500 truncate mt-0.5">
                         {asset.width && asset.height ? `${asset.width} × ${asset.height} • ` : ""}
                         {(asset.sizeBytes / 1024).toFixed(0)} KB
                       </p>
@@ -221,18 +221,18 @@ export default function MediaPickerModal({
 
         {/* Selected Asset Details Footer */}
         {selectedAsset && (
-          <div className="px-6 py-3 border-t border-stone-200 dark:border-stone-800 bg-stone-50/80 dark:bg-stone-950/80 flex items-center justify-between">
+          <div className="px-6 py-3 border-t border-slate-200 bg-slate-50/80 flex items-center justify-between">
             <div className="flex items-center gap-3 min-w-0">
               <img
                 src={selectedAsset.variants?.thumbnail?.url || selectedAsset.publicUrl}
                 alt=""
-                className="w-10 h-10 object-cover rounded border border-stone-200 dark:border-stone-700"
+                className="w-10 h-10 object-cover rounded border border-slate-200"
               />
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-stone-800 dark:text-stone-200 truncate">
+                <p className="text-xs font-semibold text-slate-800 truncate">
                   {selectedAsset.originalFilename}
                 </p>
-                <p className="text-[11px] text-stone-500 truncate">
+                <p className="text-[11px] text-slate-500 truncate">
                   Alt: {selectedAsset.isDecorative ? "Decorative (empty)" : selectedAsset.altText || "(No alt text specified)"}
                 </p>
               </div>
@@ -241,14 +241,14 @@ export default function MediaPickerModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-xs font-medium text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition"
+                className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 transition"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirm}
-                className="px-5 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary-hover rounded-lg shadow-sm transition"
+                className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition"
               >
                 Use Selected Image
               </button>

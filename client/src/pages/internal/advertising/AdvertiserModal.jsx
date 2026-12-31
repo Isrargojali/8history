@@ -22,7 +22,7 @@ export default function AdvertiserModal({
     >
       <form onSubmit={onSave} className="space-y-4 text-xs">
         <div>
-          <label className="block text-[11px] font-medium uppercase font-mono tracking-wider text-[var(--admin-muted)] mb-1.5">
+          <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--admin-muted)] mb-1.5">
             Advertiser Name <span className="text-[var(--admin-accent)]">*</span>
           </label>
           <input
@@ -36,7 +36,7 @@ export default function AdvertiserModal({
         </div>
 
         <div>
-          <label className="block text-[11px] font-medium uppercase font-mono tracking-wider text-[var(--admin-muted)] mb-1.5">
+          <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--admin-muted)] mb-1.5">
             Website URL
           </label>
           <input
@@ -50,7 +50,7 @@ export default function AdvertiserModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-[11px] font-medium uppercase font-mono tracking-wider text-[var(--admin-muted)] mb-1.5">
+            <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--admin-muted)] mb-1.5">
               Contact Name
             </label>
             <input
@@ -62,7 +62,7 @@ export default function AdvertiserModal({
             />
           </div>
           <div>
-            <label className="block text-[11px] font-medium uppercase font-mono tracking-wider text-[var(--admin-muted)] mb-1.5">
+            <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--admin-muted)] mb-1.5">
               Contact Email
             </label>
             <input
@@ -76,7 +76,7 @@ export default function AdvertiserModal({
         </div>
 
         <div>
-          <label className="block text-[11px] font-medium uppercase font-mono tracking-wider text-[var(--admin-muted)] mb-1.5">
+          <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--admin-muted)] mb-1.5">
             Account Status
           </label>
           <select
@@ -84,9 +84,9 @@ export default function AdvertiserModal({
             onChange={(e) => setAdvertiserForm({ ...advertiserForm, status: e.target.value })}
             className="w-full px-3 py-2.5 rounded-lg bg-[var(--admin-input)] border border-[var(--admin-border)] text-[var(--admin-text)] text-xs focus:outline-hidden focus:border-[var(--admin-accent)] transition"
           >
-            <option value="ACTIVE" className="bg-[#131720] text-white">ACTIVE</option>
-            <option value="INACTIVE" className="bg-[#131720] text-white">INACTIVE</option>
-            <option value="SUSPENDED" className="bg-[#131720] text-white">SUSPENDED</option>
+            <option value="ACTIVE" className="bg-[var(--admin-surface)] text-[var(--admin-text)]">ACTIVE</option>
+            <option value="INACTIVE" className="bg-[var(--admin-surface)] text-[var(--admin-text)]">INACTIVE</option>
+            <option value="SUSPENDED" className="bg-[var(--admin-surface)] text-[var(--admin-text)]">SUSPENDED</option>
           </select>
         </div>
 
@@ -94,13 +94,13 @@ export default function AdvertiserModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-[var(--admin-control)] hover:bg-[#2c3342] text-[var(--admin-text)] border border-[var(--admin-border)] text-xs font-medium transition cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-[var(--admin-control)] hover:bg-[var(--admin-surface-raised)] text-[var(--admin-text)] border border-[var(--admin-border)] text-xs font-medium transition cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-[var(--admin-accent)] hover:bg-[var(--admin-accent-hover)] text-[#0B0D14] text-xs font-semibold transition cursor-pointer shadow-sm"
+            className="px-4 py-2 rounded-lg bg-[var(--admin-accent)] hover:bg-[var(--admin-accent-hover)] text-white text-xs font-semibold transition cursor-pointer shadow-sm"
           >
             {editingAdvertiser ? "Save Changes" : "Register Advertiser"}
           </button>

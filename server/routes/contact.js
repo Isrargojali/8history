@@ -110,7 +110,7 @@ function validateArticleUrl(rawUrl) {
     }
     return { valid: true, url: trimmed };
   } catch {
-    return { valid: false, error: "Please enter a valid URL (e.g. https://www.8bloggen.com/articles/sample)." };
+    return { valid: false, error: "Please enter a valid URL (e.g. https://8history.com/articles/sample)." };
   }
 }
 

@@ -8,7 +8,8 @@ import { FaBookOpen } from "react-icons/fa";
  * Editorial Eyebrow / Overline
  * 0.6875rem (11px), uppercase, 0.14em tracking, sans font.
  */
-export function Eyebrow({ children, className = "", as: Component = "span" }) {
+export function Eyebrow({ children, className = "", as = "span" }) {
+  const Component = as;
   return (
     <Component
       className={`editorial-eyebrow text-[var(--muted)] block ${className}`}

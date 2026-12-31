@@ -74,7 +74,7 @@ export default function UserManagementPage() {
     setNotice("");
 
     try {
-      const res = await axios.patch(`/admin/users/${selectedUser._id || selectedUser.id}/role`, {
+      await axios.patch(`/admin/users/${selectedUser._id || selectedUser.id}/role`, {
         role: pendingRole,
       });
 
@@ -131,37 +131,25 @@ export default function UserManagementPage() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-[#2A3644] mb-6 gap-4">
-          <div>
-            <div className="flex items-center space-x-2 text-xs font-mono text-[#A7B1BE] mb-1">
-              <span>Internal Administration</span>
-              <span>/</span>
-              <span className="text-[#6FD3D8]">Access Control</span>
-            </div>
-            <h1 className="text-2xl font-bold text-white tracking-tight">
-              User Management & Platform Roles
-            </h1>
-            <p className="mt-1 text-xs text-[#A7B1BE]">
-              Assign contributor and administrative privileges. Changes are audited and enforced immediately.
-            </p>
-          </div>
-          <div className="flex items-center space-x-3 text-xs font-mono text-[#A7B1BE]">
-            <span className="px-3 py-1.5 rounded bg-[#111821] border border-[#2A3644]">
-              Total Accounts: <strong className="text-white">{totalUsers}</strong>
+        <div className="flex flex-wrap items-center justify-between pb-6 border-b border-[var(--admin-border)] mb-6 gap-4">
+          <h1>Users</h1>
+          <div className="flex items-center space-x-3 text-xs text-[var(--admin-muted)]">
+            <span className="px-3 py-1.5 rounded bg-[var(--admin-surface)] border border-[var(--admin-border)]">
+              Accounts <strong className="text-[var(--admin-text)]">{totalUsers}</strong>
             </span>
           </div>
         </div>
 
         {/* Notices & Alerts */}
         {error && (
-          <div className="mb-6 p-4 rounded bg-rose-950/60 border border-rose-800 text-rose-300 text-xs flex items-center justify-between">
+          <div className="mb-6 p-4 rounded bg-rose-50/60 border border-rose-200 text-rose-800 text-xs flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <FaExclamationTriangle className="shrink-0 text-sm" />
               <span>{error}</span>
             </div>
             <button
               onClick={() => setError("")}
-              className="text-rose-400 hover:text-white"
+              className="text-rose-800 hover:text-[var(--admin-text)]"
             >
               &times;
             </button>
@@ -169,14 +157,14 @@ export default function UserManagementPage() {
         )}
 
         {notice && (
-          <div className="mb-6 p-4 rounded bg-emerald-950/60 border border-emerald-800 text-emerald-300 text-xs flex items-center justify-between">
+          <div className="mb-6 p-4 rounded bg-emerald-50/60 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <FaCheck className="shrink-0 text-sm" />
               <span>{notice}</span>
             </div>
             <button
               onClick={() => setNotice("")}
-              className="text-emerald-400 hover:text-white"
+              className="text-emerald-800 hover:text-[var(--admin-text)]"
             >
               &times;
             </button>
@@ -184,9 +172,9 @@ export default function UserManagementPage() {
         )}
 
         {/* Search & Filter Toolbar */}
-        <div className="p-4 rounded-lg bg-[#111821] border border-[#2A3644] mb-6 flex flex-col md:flex-row items-center gap-4">
+        <div className="p-4 rounded-lg bg-[var(--admin-surface)] border border-[var(--admin-border)] mb-6 flex flex-col md:flex-row items-center gap-4">
           <div className="relative flex-1 w-full">
-            <FaSearch className="absolute left-3.5 top-3 text-[#A7B1BE] text-xs pointer-events-none" />
+            <FaSearch className="absolute left-3.5 top-3 text-[var(--admin-muted)] text-xs pointer-events-none" />
             <input
               type="text"
               placeholder="Search by name or email..."
@@ -195,7 +183,7 @@ export default function UserManagementPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-9 pr-4 py-2 text-xs bg-[#17212C] border border-[#2A3644] rounded text-white placeholder-[#A7B1BE] focus:outline-none focus:border-[#6FD3D8]"
+              className="w-full pl-9 pr-4 py-2 text-xs bg-[var(--admin-control)] border border-[var(--admin-border)] rounded text-[var(--admin-text)] placeholder-[var(--admin-muted)] focus:outline-none focus:border-[var(--admin-accent)]"
             />
           </div>
 
@@ -206,7 +194,7 @@ export default function UserManagementPage() {
                 setRoleFilter(e.target.value);
                 setPage(1);
               }}
-              className="px-3 py-2 text-xs bg-[#17212C] border border-[#2A3644] rounded text-white focus:outline-none focus:border-[#6FD3D8]"
+              className="px-3 py-2 text-xs bg-[var(--admin-control)] border border-[var(--admin-border)] rounded text-[var(--admin-text)] focus:outline-none focus:border-[var(--admin-accent)]"
             >
               <option value="all">All Roles</option>
               <option value="writer">Writers</option>
@@ -220,7 +208,7 @@ export default function UserManagementPage() {
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="px-3 py-2 text-xs bg-[#17212C] border border-[#2A3644] rounded text-white focus:outline-none focus:border-[#6FD3D8]"
+              className="px-3 py-2 text-xs bg-[var(--admin-control)] border border-[var(--admin-border)] rounded text-[var(--admin-text)] focus:outline-none focus:border-[var(--admin-accent)]"
             >
               <option value="all">All Statuses</option>
               <option value="active">Active Only</option>
@@ -230,20 +218,20 @@ export default function UserManagementPage() {
         </div>
 
         {/* Users Table */}
-        <div className="rounded-lg bg-[#111821] border border-[#2A3644] overflow-hidden">
+        <div className="rounded-lg bg-[var(--admin-surface)] border border-[var(--admin-border)] overflow-hidden">
           {loading ? (
-            <div className="py-20 flex flex-col items-center justify-center text-[#A7B1BE] space-y-3">
-              <FaSpinner className="animate-spin text-2xl text-[#6FD3D8]" />
+            <div className="py-20 flex flex-col items-center justify-center text-[var(--admin-muted)] space-y-3">
+              <FaSpinner className="animate-spin text-2xl text-[var(--admin-accent)]" />
               <span className="text-xs font-mono">Loading user catalog...</span>
             </div>
           ) : users.length === 0 ? (
-            <div className="py-20 text-center text-xs text-[#A7B1BE] font-mono">
+            <div className="py-20 text-center text-xs text-[var(--admin-muted)] font-mono">
               No matching user records found.
             </div>
           ) : (
             <>
               {/* Mobile Cards (visible < md) */}
-              <div className="block md:hidden divide-y divide-[#2A3644]">
+              <div className="block md:hidden divide-y divide-[var(--admin-border)]">
                 {users.map((u) => {
                   const isSelf =
                     (currentUser?._id && currentUser._id === u._id) ||
@@ -251,47 +239,47 @@ export default function UserManagementPage() {
 
                   const roleBadgeColor =
                     u.role === "admin"
-                      ? "bg-amber-950/80 text-amber-300 border-amber-800"
+                      ? "bg-amber-50/80 text-amber-800 border-amber-200"
                       : u.role === "moderator"
-                      ? "bg-teal-950/80 text-teal-300 border-teal-800"
-                      : "bg-slate-800 text-slate-300 border-slate-700";
+                      ? "bg-teal-50/80 text-teal-800 border-teal-200"
+                      : "bg-slate-100 text-slate-600 border-slate-200";
 
                   return (
                     <div key={u._id || u.id} className="p-4 space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <div className="font-semibold text-white text-sm">
+                          <div className="font-semibold text-[var(--admin-text)] text-sm">
                             {u.name || "Unnamed Contributor"}
                             {isSelf && (
-                              <span className="ml-2 text-[10px] font-mono text-[#6FD3D8] bg-[#17212C] px-1.5 py-0.5 rounded border border-[#2A3644]">
+                              <span className="ml-2 text-[10px] text-[var(--admin-accent)] bg-[var(--admin-control)] px-1.5 py-0.5 rounded border border-[var(--admin-border)]">
                                 You
                               </span>
                             )}
                           </div>
-                          <div className="text-xs text-[#A7B1BE] font-mono break-all">{u.email}</div>
+                          <div className="text-xs text-[var(--admin-muted)] break-all">{u.email}</div>
                         </div>
 
                         <span
-                          className={`inline-block px-2 py-0.5 rounded text-[10px] font-mono uppercase border shrink-0 ${roleBadgeColor}`}
+                          className={`inline-block px-2 py-0.5 rounded text-[10px] uppercase border shrink-0 ${roleBadgeColor}`}
                         >
                           {u.role || (u.isAdmin ? "admin" : "writer")}
                         </span>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="font-mono text-[11px] text-[#A7B1BE] bg-[#17212C] px-2 py-0.5 rounded border border-[#2A3644] capitalize">
+                        <span className="text-[11px] text-[var(--admin-muted)] bg-[var(--admin-control)] px-2 py-0.5 rounded border border-[var(--admin-border)] capitalize">
                           Trust: {u.trustTier || "untrusted"}
                         </span>
                         {u.isBlocked ? (
-                          <span className="inline-block px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-rose-950 text-rose-300 border border-rose-800">
+                          <span className="inline-block px-2 py-0.5 rounded text-[10px] uppercase bg-rose-50 text-rose-800 border border-rose-200">
                             Blocked
                           </span>
                         ) : (
-                          <span className="inline-block px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-emerald-950 text-emerald-300 border border-emerald-800">
+                          <span className="inline-block px-2 py-0.5 rounded text-[10px] uppercase bg-emerald-50 text-emerald-800 border border-emerald-200">
                             Active
                           </span>
                         )}
-                        <span className="text-[#A7B1BE] font-mono text-[11px]">
+                        <span className="text-[var(--admin-muted)] text-[11px]">
                           Joined {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "—"}
                         </span>
                       </div>
@@ -308,8 +296,8 @@ export default function UserManagementPage() {
                           }}
                           className={`flex-1 min-h-[44px] flex items-center justify-center px-3 py-2 rounded text-xs font-medium border transition-colors ${
                             isSelf
-                              ? "opacity-40 cursor-not-allowed bg-transparent text-[#A7B1BE] border-[#2A3644]"
-                              : "bg-[#17212C] text-[#6FD3D8] border-[#2A3644] hover:bg-[#202E3D]"
+                              ? "opacity-40 cursor-not-allowed bg-transparent text-[var(--admin-muted)] border-[var(--admin-border)]"
+                              : "bg-[var(--admin-control)] text-[var(--admin-accent)] border-[var(--admin-border)] hover:bg-[var(--admin-surface-raised)]"
                           }`}
                         >
                           <FaUserShield className="inline mr-1.5 text-xs" />
@@ -322,10 +310,10 @@ export default function UserManagementPage() {
                           onClick={() => handleToggleBlock(u)}
                           className={`flex-1 min-h-[44px] flex items-center justify-center px-3 py-2 rounded text-xs font-medium border transition-colors ${
                             isSelf
-                              ? "opacity-40 cursor-not-allowed bg-transparent text-[#A7B1BE] border-[#2A3644]"
+                              ? "opacity-40 cursor-not-allowed bg-transparent text-[var(--admin-muted)] border-[var(--admin-border)]"
                               : u.isBlocked
-                              ? "bg-emerald-950/80 text-emerald-300 border-emerald-800 hover:bg-emerald-900"
-                              : "bg-rose-950/80 text-rose-300 border-rose-800 hover:bg-rose-900"
+                              ? "bg-emerald-50/80 text-emerald-800 border-emerald-200 hover:bg-emerald-50"
+                              : "bg-rose-50/80 text-rose-800 border-rose-200 hover:bg-rose-50"
                           }`}
                         >
                           {u.isBlocked ? (
@@ -348,7 +336,7 @@ export default function UserManagementPage() {
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-[#2A3644] bg-[#17212C]/60 text-[11px] font-mono uppercase text-[#A7B1BE]">
+                    <tr className="border-b border-[var(--admin-border)] bg-[var(--admin-control)]/60 text-[11px] uppercase text-[var(--admin-muted)]">
                       <th className="py-3 px-4">User</th>
                       <th className="py-3 px-4">Role</th>
                       <th className="py-3 px-4">Trust Tier</th>
@@ -357,7 +345,7 @@ export default function UserManagementPage() {
                       <th className="py-3 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#2A3644]">
+                  <tbody className="divide-y divide-[var(--admin-border)]">
                     {users.map((u) => {
                       const isSelf =
                         (currentUser?._id && currentUser._id === u._id) ||
@@ -365,50 +353,50 @@ export default function UserManagementPage() {
 
                       const roleBadgeColor =
                         u.role === "admin"
-                          ? "bg-amber-950/80 text-amber-300 border-amber-800"
+                          ? "bg-amber-50/80 text-amber-800 border-amber-200"
                           : u.role === "moderator"
-                          ? "bg-teal-950/80 text-teal-300 border-teal-800"
-                          : "bg-slate-800 text-slate-300 border-slate-700";
+                          ? "bg-teal-50/80 text-teal-800 border-teal-200"
+                          : "bg-slate-100 text-slate-600 border-slate-200";
 
                       return (
-                        <tr key={u._id || u.id} className="hover:bg-[#17212C]/40 transition-colors">
+                        <tr key={u._id || u.id} className="hover:bg-[var(--admin-control)]/40 transition-colors">
                           <td className="py-3.5 px-4">
-                            <div className="font-semibold text-white">
+                            <div className="font-semibold text-[var(--admin-text)]">
                               {u.name || "Unnamed Contributor"}
                               {isSelf && (
-                                <span className="ml-2 text-[10px] font-mono text-[#6FD3D8] bg-[#17212C] px-1.5 py-0.5 rounded border border-[#2A3644]">
+                                <span className="ml-2 text-[10px] text-[var(--admin-accent)] bg-[var(--admin-control)] px-1.5 py-0.5 rounded border border-[var(--admin-border)]">
                                   You
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-[#A7B1BE] font-mono">{u.email}</div>
+                            <div className="text-[11px] text-[var(--admin-muted)] font-mono">{u.email}</div>
                           </td>
 
                           <td className="py-3.5 px-4">
                             <span
-                              className={`inline-block px-2 py-0.5 rounded text-[10px] font-mono uppercase border ${roleBadgeColor}`}
+                              className={`inline-block px-2 py-0.5 rounded text-[10px] uppercase border ${roleBadgeColor}`}
                             >
                               {u.role || (u.isAdmin ? "admin" : "writer")}
                             </span>
                           </td>
 
-                          <td className="py-3.5 px-4 font-mono text-[11px] text-[#A7B1BE] capitalize">
+                          <td className="py-3.5 px-4 text-[11px] text-[var(--admin-muted)] capitalize">
                             {u.trustTier || "untrusted"}
                           </td>
 
                           <td className="py-3.5 px-4">
                             {u.isBlocked ? (
-                              <span className="inline-block px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-rose-950 text-rose-300 border border-rose-800">
+                              <span className="inline-block px-2 py-0.5 rounded text-[10px] uppercase bg-rose-50 text-rose-800 border border-rose-200">
                                 Blocked
                               </span>
                             ) : (
-                              <span className="inline-block px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-emerald-950 text-emerald-300 border border-emerald-800">
+                              <span className="inline-block px-2 py-0.5 rounded text-[10px] uppercase bg-emerald-50 text-emerald-800 border border-emerald-200">
                                 Active
                               </span>
                             )}
                           </td>
 
-                          <td className="py-3.5 px-4 text-[#A7B1BE] font-mono text-[11px]">
+                          <td className="py-3.5 px-4 text-[var(--admin-muted)] text-[11px]">
                             {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "—"}
                           </td>
 
@@ -425,8 +413,8 @@ export default function UserManagementPage() {
                                 }}
                                 className={`px-2.5 py-1 rounded text-[11px] font-medium border transition-colors ${
                                   isSelf
-                                    ? "opacity-40 cursor-not-allowed bg-transparent text-[#A7B1BE] border-[#2A3644]"
-                                    : "bg-[#17212C] text-[#6FD3D8] border-[#2A3644] hover:bg-[#202E3D] hover:border-[#6FD3D8]/50"
+                                    ? "opacity-40 cursor-not-allowed bg-transparent text-[var(--admin-muted)] border-[var(--admin-border)]"
+                                    : "bg-[var(--admin-control)] text-[var(--admin-accent)] border-[var(--admin-border)] hover:bg-[var(--admin-surface-raised)] hover:border-[var(--admin-accent)]/50"
                                 }`}
                                 title={isSelf ? "Cannot change your own role" : "Modify User Role"}
                               >
@@ -441,10 +429,10 @@ export default function UserManagementPage() {
                                 onClick={() => handleToggleBlock(u)}
                                 className={`px-2.5 py-1 rounded text-[11px] font-medium border transition-colors ${
                                   isSelf
-                                  ? "opacity-40 cursor-not-allowed bg-transparent text-[#A7B1BE] border-[#2A3644]"
+                                  ? "opacity-40 cursor-not-allowed bg-transparent text-[var(--admin-muted)] border-[var(--admin-border)]"
                                   : u.isBlocked
-                                  ? "bg-emerald-950/80 text-emerald-300 border-emerald-800 hover:bg-emerald-900"
-                                  : "bg-rose-950/80 text-rose-300 border-rose-800 hover:bg-rose-900"
+                                  ? "bg-emerald-50/80 text-emerald-800 border-emerald-200 hover:bg-emerald-50"
+                                  : "bg-rose-50/80 text-rose-800 border-rose-200 hover:bg-rose-50"
                                 }`}
                                 title={isSelf ? "Cannot block your own account" : u.isBlocked ? "Unblock account" : "Block account"}
                               >
@@ -501,7 +489,7 @@ export default function UserManagementPage() {
                 type="button"
                 disabled={actionLoading}
                 onClick={handleRoleChangeConfirm}
-                className="px-4 py-1.5 text-xs font-semibold rounded bg-[#6FD3D8] hover:bg-[#5ec0c5] text-[#0B0F14] transition-colors disabled:opacity-50"
+                className="px-4 py-1.5 text-xs font-semibold rounded bg-[var(--admin-accent)] hover:bg-[var(--admin-accent-hover)] text-white transition-colors disabled:opacity-50"
               >
                 {actionLoading ? "Applying..." : "Confirm Role Update"}
               </button>
@@ -530,7 +518,7 @@ export default function UserManagementPage() {
                 key={r.id}
                 className={`block p-3 rounded border cursor-pointer transition-colors ${
                   pendingRole === r.id
-                    ? "bg-slate-50 border-[#6FD3D8]"
+                    ? "bg-slate-50 border-[var(--admin-accent)]"
                     : "bg-white border-slate-200 hover:border-slate-300"
                 }`}
               >
@@ -541,7 +529,7 @@ export default function UserManagementPage() {
                     value={r.id}
                     checked={pendingRole === r.id}
                     onChange={(e) => setPendingRole(e.target.value)}
-                    className="text-[#6FD3D8] focus:ring-0"
+                    className="text-[var(--admin-accent)] focus:ring-0"
                   />
                   <span className="text-xs font-semibold text-slate-900">{r.name}</span>
                 </div>

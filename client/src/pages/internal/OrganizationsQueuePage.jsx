@@ -28,7 +28,7 @@ import {
 
 const FILTER_TABS = [
   { key: "ALL", label: "All" },
-  { key: "PENDING", label: "Pending Verification" },
+  { key: "PENDING", label: "Pending" },
   { key: "VERIFIED", label: "Verified" },
   { key: "REJECTED", label: "Rejected" },
   { key: "SUSPENDED", label: "Suspended" }
@@ -213,24 +213,18 @@ export default function OrganizationsQueuePage() {
   });
 
   return (
-    <div className="flex-1 flex flex-col md:flex-row overflow-hidden min-h-[calc(100vh-64px-37px)]">
+    <div className="desk-queue flex flex-col md:flex-row overflow-hidden h-[calc(100dvh-69px)]">
       {/* LEFT PANE: Organization Queue & List */}
       <section
-        className={`w-full md:w-80 lg:w-96 border-r border-[#2A3644] bg-[#111821] flex-col shrink-0 ${
+        className={`w-full h-full md:w-80 lg:w-96 border-r border-[var(--admin-border)] bg-[var(--admin-surface)] flex-col shrink-0 ${
           mobileView === "dossier" ? "hidden md:flex" : "flex"
         }`}
         aria-label="Organizations queue"
       >
         {/* Header & Tabs */}
-        <div className="p-4 border-b border-[#2A3644] space-y-3">
+        <div className="p-4 border-b border-[var(--admin-border)] space-y-3">
           <div className="flex items-center justify-between">
-            <h1 className="text-sm font-bold tracking-tight text-white flex items-center gap-2">
-              <FaBuilding className="text-[#6FD3D8]" />
-              <span>Organizations Desk</span>
-            </h1>
-            <span className="text-[10px] font-mono text-[#A7B1BE] bg-[#17212C] px-2 py-0.5 rounded border border-[#2A3644]">
-              Admin Review
-            </span>
+            <h1>Organizations</h1>
           </div>
 
           {/* Filter Tabs */}
@@ -242,8 +236,8 @@ export default function OrganizationsQueuePage() {
                 onClick={() => setFilterTab(tab.key)}
                 className={`px-2.5 py-1 rounded text-[11px] font-medium transition cursor-pointer ${
                   filterTab === tab.key
-                    ? "bg-[#6FD3D8] text-[#0B0F14] font-bold"
-                    : "text-[#A7B1BE] hover:text-white hover:bg-[#17212C]"
+                    ? "bg-[var(--admin-accent)] text-white font-bold"
+                    : "text-[var(--admin-muted)] hover:text-[var(--admin-text)] hover:bg-[var(--admin-control)]"
                 }`}
               >
                 {tab.label}
@@ -258,22 +252,22 @@ export default function OrganizationsQueuePage() {
               placeholder="Search org, slug, or creator..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-xs rounded bg-[#17212C] border border-[#2A3644] text-white placeholder-[#627084] focus:outline-none focus:border-[#6FD3D8]"
+              className="w-full pl-8 pr-3 py-1.5 text-xs rounded bg-[var(--admin-control)] border border-[var(--admin-border)] text-[var(--admin-text)] placeholder-[var(--admin-muted)] focus:outline-none focus:border-[var(--admin-accent)]"
             />
-            <FaSearch className="absolute left-2.5 top-2.5 text-[#627084] text-xs" />
+            <FaSearch className="absolute left-2.5 top-2.5 text-[var(--admin-muted)] text-xs" />
           </div>
         </div>
 
         {/* List items */}
-        <div className="flex-1 overflow-y-auto divide-y divide-[#1D2733]">
+        <div className="flex-1 overflow-y-auto divide-y divide-[var(--admin-border)]">
           {loadingList ? (
-            <div className="p-8 text-center text-xs text-[#A7B1BE]">
+            <div className="p-8 text-center text-xs text-[var(--admin-muted)]">
               Loading organizations...
             </div>
           ) : filteredOrgs.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[#A7B1BE] space-y-1">
-              <p className="font-semibold text-slate-300">No organizations found</p>
-              <p className="text-[11px] text-[#627084]">No items match the current filter criteria.</p>
+            <div className="p-8 text-center text-xs text-[var(--admin-muted)] space-y-1">
+              <p className="font-semibold text-slate-600">No organizations found</p>
+              <p className="text-[11px] text-[var(--admin-muted)]">Try another filter.</p>
             </div>
           ) : (
             filteredOrgs.map((org) => {
@@ -289,40 +283,40 @@ export default function OrganizationsQueuePage() {
                   onClick={() => handleSelectOrg(org._id)}
                   className={`w-full text-left p-3.5 transition flex flex-col gap-1 cursor-pointer ${
                     isSelected
-                      ? "bg-[#17212C] border-l-4 border-l-[#6FD3D8]"
-                      : "hover:bg-[#17212C]/60 border-l-4 border-l-transparent"
+                      ? "bg-[var(--admin-control)] border-l-4 border-l-[var(--admin-accent)]"
+                      : "hover:bg-[var(--admin-control)]/60 border-l-4 border-l-transparent"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-white truncate">
+                    <span className="text-xs font-bold text-[var(--admin-text)] truncate">
                       {org.name}
                     </span>
                     <div className="flex items-center gap-1 shrink-0">
                       {isSuspended ? (
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-red-950/80 border border-red-800 text-red-400">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-50/80 border border-red-200 text-red-800">
                           SUSPENDED
                         </span>
                       ) : isVerified ? (
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-950/80 border border-emerald-800 text-emerald-400">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50/80 border border-emerald-200 text-emerald-800">
                           VERIFIED
                         </span>
                       ) : isPending ? (
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-950/80 border border-amber-800 text-amber-300 animate-pulse">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-50/80 border border-amber-200 text-amber-800 animate-pulse">
                           PENDING
                         </span>
                       ) : (
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
                           {org.verificationStatus}
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <p className="text-[11px] font-mono text-[#6FD3D8] truncate">
+                  <p className="text-[11px] text-[var(--admin-accent)] truncate">
                     /{org.slug}
                   </p>
 
-                  <div className="flex items-center justify-between text-[10px] text-[#A7B1BE] pt-1">
+                  <div className="flex items-center justify-between text-[10px] text-[var(--admin-muted)] pt-1">
                     <span>by {org.createdBy?.name || "User"}</span>
                     <span>{new Date(org.createdAt).toLocaleDateString()}</span>
                   </div>
@@ -335,18 +329,18 @@ export default function OrganizationsQueuePage() {
 
       {/* RIGHT PANE: Organization Review Dossier */}
       <section
-        className={`flex-1 flex-col bg-[#0B0F14] overflow-y-auto ${
+        className={`flex-1 flex-col bg-[var(--admin-background)] overflow-y-auto ${
           mobileView === "queue" ? "hidden md:flex" : "flex"
         }`}
         aria-label="Organization review details"
       >
         {loadingDossier ? (
-          <div className="flex-1 flex items-center justify-center p-12 text-xs text-[#A7B1BE]">
+          <div className="flex-1 flex items-center justify-center p-12 text-xs text-[var(--admin-muted)]">
             Loading organization dossier...
           </div>
         ) : !dossier ? (
-          <div className="flex-1 flex items-center justify-center p-12 text-xs text-[#A7B1BE]">
-            Select an organization from the queue to inspect accreditation and verification records.
+          <div className="flex-1 flex items-center justify-center p-12 text-xs text-[var(--admin-muted)]">
+            Select a publisher to review.
           </div>
         ) : (
           <div className="p-4 sm:p-6 max-w-4xl mx-auto w-full space-y-6">
@@ -354,45 +348,45 @@ export default function OrganizationsQueuePage() {
             <button
               type="button"
               onClick={() => setMobileView("queue")}
-              className="md:hidden inline-flex items-center space-x-1.5 text-xs text-[#6FD3D8] hover:text-white font-medium min-h-[44px]"
+              className="md:hidden inline-flex items-center space-x-1.5 text-xs text-[var(--admin-accent)] hover:text-[var(--admin-text)] font-medium min-h-[44px]"
             >
               <span>&larr; Back to Organizations Desk</span>
             </button>
 
             {/* Header info */}
-            <div className="p-5 rounded-xl bg-[#111821] border border-[#2A3644] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-5 rounded-xl bg-[var(--admin-surface)] border border-[var(--admin-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-lg bg-[#17212C] border border-[#2A3644] flex items-center justify-center text-[#6FD3D8] text-lg font-bold">
+                  <div className="w-10 h-10 rounded-lg bg-[var(--admin-control)] border border-[var(--admin-border)] flex items-center justify-center text-[var(--admin-accent)] text-lg font-bold">
                     <FaBuilding />
                   </div>
                   <div>
-                    <h2 className="text-xl font-bold text-white tracking-tight">
+                    <h2 className="text-xl font-bold text-[var(--admin-text)] tracking-tight">
                       {dossier.name}
                     </h2>
-                    <p className="text-xs font-mono text-[#6FD3D8]">
-                      https://www.8bloggen.com/organizations/{dossier.slug}
+                    <p className="text-xs text-[var(--admin-accent)]">
+                      https://8history.com/organizations/{dossier.slug}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 pt-2">
                   <span
-                    className={`text-[11px] font-mono px-2 py-0.5 rounded border ${
+                    className={`text-[11px] px-2 py-0.5 rounded border ${
                       dossier.status === "ACTIVE"
-                        ? "bg-emerald-950/60 border-emerald-800 text-emerald-300"
-                        : "bg-red-950/60 border-red-800 text-red-300"
+                        ? "bg-emerald-50/60 border-emerald-200 text-emerald-800"
+                        : "bg-red-50/60 border-red-200 text-red-800"
                     }`}
                   >
                     Status: {dossier.status}
                   </span>
                   <span
-                    className={`text-[11px] font-mono px-2 py-0.5 rounded border ${
+                    className={`text-[11px] px-2 py-0.5 rounded border ${
                       dossier.verificationStatus === "VERIFIED"
-                        ? "bg-emerald-950/60 border-emerald-800 text-emerald-300"
+                        ? "bg-emerald-50/60 border-emerald-200 text-emerald-800"
                         : dossier.verificationStatus === "PENDING"
-                        ? "bg-amber-950/60 border-amber-800 text-amber-300"
-                        : "bg-slate-900 border-slate-700 text-slate-400"
+                        ? "bg-amber-50/60 border-amber-200 text-amber-800"
+                        : "bg-slate-100 border-slate-200 text-slate-600"
                     }`}
                   >
                     Verification: {dossier.verificationStatus}
@@ -431,7 +425,7 @@ export default function OrganizationsQueuePage() {
                     type="button"
                     onClick={() => setShowSuspendModal(true)}
                     disabled={actionLoading}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-900/60 hover:bg-red-900 border border-red-700 text-red-200 text-xs font-medium transition disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50/60 hover:bg-red-50 border border-red-200 text-red-800 text-xs font-medium transition disabled:opacity-50 cursor-pointer"
                   >
                     <FaBan />
                     <span>Suspend Org</span>
@@ -452,25 +446,25 @@ export default function OrganizationsQueuePage() {
 
             {/* Flash messages */}
             {actionError && (
-              <div className="p-3.5 rounded-xl bg-red-950/60 border border-red-800 text-xs text-red-200 flex items-center gap-2">
-                <FaExclamationTriangle className="text-red-400 shrink-0" />
+              <div className="p-3.5 rounded-xl bg-red-50/60 border border-red-200 text-xs text-red-800 flex items-center gap-2">
+                <FaExclamationTriangle className="text-red-800 shrink-0" />
                 <span>{actionError}</span>
               </div>
             )}
             {actionSuccess && (
-              <div className="p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-800 text-xs text-emerald-200 flex items-center gap-2">
-                <FaCheckCircle className="text-emerald-400 shrink-0" />
+              <div className="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2">
+                <FaCheckCircle className="text-emerald-800 shrink-0" />
                 <span>{actionSuccess}</span>
               </div>
             )}
 
             {/* Verification Semantics Explainer per Part 2 */}
-            <div className="p-4 rounded-xl bg-[#17212C] border border-[#2A3644] text-xs space-y-1.5">
-              <div className="flex items-center gap-2 text-[#6FD3D8] font-bold">
+            <div className="p-4 rounded-xl bg-[var(--admin-control)] border border-[var(--admin-border)] text-xs space-y-1.5">
+              <div className="flex items-center gap-2 text-[var(--admin-accent)] font-bold">
                 <FaShieldAlt />
                 <span>Verification Policy Standards (Phase 6 Part 2)</span>
               </div>
-              <p className="text-[#A7B1BE] leading-relaxed">
+              <p className="text-[var(--admin-muted)] leading-relaxed">
                 Organization verification confirms only that 8bloggen has confirmed this profile represents the claimed institution.
                 It does <strong>NOT</strong> imply that every article published by this organization is factually verified automatically.
                 All articles still undergo mandatory source validation and editorial moderation.
@@ -478,14 +472,14 @@ export default function OrganizationsQueuePage() {
             </div>
 
             {/* Dossier Tabs */}
-            <div className="flex items-center gap-1 border-b border-[#2A3644]">
+            <div className="flex items-center gap-1 border-b border-[var(--admin-border)]">
               <button
                 type="button"
                 onClick={() => setActiveTab("details")}
                 className={`px-4 py-2 text-xs font-semibold border-b-2 transition cursor-pointer ${
                   activeTab === "details"
-                    ? "border-[#6FD3D8] text-[#6FD3D8]"
-                    : "border-transparent text-[#A7B1BE] hover:text-white"
+                    ? "border-[var(--admin-accent)] text-[var(--admin-accent)]"
+                    : "border-transparent text-[var(--admin-muted)] hover:text-[var(--admin-text)]"
                 }`}
               >
                 Institutional Details
@@ -495,8 +489,8 @@ export default function OrganizationsQueuePage() {
                 onClick={() => setActiveTab("team")}
                 className={`px-4 py-2 text-xs font-semibold border-b-2 transition cursor-pointer ${
                   activeTab === "team"
-                    ? "border-[#6FD3D8] text-[#6FD3D8]"
-                    : "border-transparent text-[#A7B1BE] hover:text-white"
+                    ? "border-[var(--admin-accent)] text-[var(--admin-accent)]"
+                    : "border-transparent text-[var(--admin-muted)] hover:text-[var(--admin-text)]"
                 }`}
               >
                 Team Members ({dossier.members?.length || 0})
@@ -506,8 +500,8 @@ export default function OrganizationsQueuePage() {
                 onClick={() => setActiveTab("events")}
                 className={`px-4 py-2 text-xs font-semibold border-b-2 transition cursor-pointer ${
                   activeTab === "events"
-                    ? "border-[#6FD3D8] text-[#6FD3D8]"
-                    : "border-transparent text-[#A7B1BE] hover:text-white"
+                    ? "border-[var(--admin-accent)] text-[var(--admin-accent)]"
+                    : "border-transparent text-[var(--admin-muted)] hover:text-[var(--admin-text)]"
                 }`}
               >
                 Audit History ({dossier.events?.length || 0})
@@ -517,66 +511,66 @@ export default function OrganizationsQueuePage() {
             {/* TAB 1: DETAILS */}
             {activeTab === "details" && (
               <div className="space-y-4">
-                <div className="p-5 rounded-xl bg-[#111821] border border-[#2A3644] space-y-4">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#A7B1BE]">
+                <div className="p-5 rounded-xl bg-[var(--admin-surface)] border border-[var(--admin-border)] space-y-4">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--admin-muted)]">
                     Profile Information
                   </h3>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                     <div>
-                      <span className="text-[#627084] block font-mono">Organization Name</span>
-                      <span className="text-white font-semibold">{dossier.name}</span>
+                      <span className="text-[var(--admin-muted)] block font-mono">Organization Name</span>
+                      <span className="text-[var(--admin-text)] font-semibold">{dossier.name}</span>
                     </div>
 
                     <div>
-                      <span className="text-[#627084] block font-mono">Location</span>
-                      <span className="text-white">{dossier.location || "Not specified"}</span>
+                      <span className="text-[var(--admin-muted)] block font-mono">Location</span>
+                      <span className="text-[var(--admin-text)]">{dossier.location || "Not specified"}</span>
                     </div>
 
                     <div>
-                      <span className="text-[#627084] block font-mono">Official Website</span>
+                      <span className="text-[var(--admin-muted)] block font-mono">Official Website</span>
                       {dossier.website ? (
                         <a
                           href={dossier.website}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-[#6FD3D8] hover:underline inline-flex items-center gap-1.5"
+                          className="text-[var(--admin-accent)] hover:underline inline-flex items-center gap-1.5"
                         >
                           <span>{dossier.website}</span>
                           <FaExternalLinkAlt className="text-[10px]" />
                         </a>
                       ) : (
-                        <span className="text-[#627084]">None provided</span>
+                        <span className="text-[var(--admin-muted)]">None provided</span>
                       )}
                     </div>
 
                     <div>
-                      <span className="text-[#627084] block font-mono">Created By Contributor</span>
-                      <span className="text-white">
+                      <span className="text-[var(--admin-muted)] block font-mono">Created By Contributor</span>
+                      <span className="text-[var(--admin-text)]">
                         {dossier.createdBy?.name || "Unknown"} ({dossier.createdBy?.email || "No email"})
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[#627084] block font-mono">Registration Date</span>
-                      <span className="text-white">
+                      <span className="text-[var(--admin-muted)] block font-mono">Registration Date</span>
+                      <span className="text-[var(--admin-text)]">
                         {new Date(dossier.createdAt).toLocaleString()}
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[#627084] block font-mono">Verification Timestamp</span>
-                      <span className="text-white">
+                      <span className="text-[var(--admin-muted)] block font-mono">Verification Timestamp</span>
+                      <span className="text-[var(--admin-text)]">
                         {dossier.verifiedAt ? new Date(dossier.verifiedAt).toLocaleString() : "Unverified"}
                       </span>
                     </div>
                   </div>
 
                   <div>
-                    <span className="text-[#627084] block font-mono text-xs mb-1">
+                    <span className="text-[var(--admin-muted)] block text-xs mb-1">
                       Institutional Scope & Description
                     </span>
-                    <div className="p-3.5 rounded-lg bg-[#17212C] border border-[#2A3644] text-xs text-[#E1E7EE] leading-relaxed whitespace-pre-wrap">
+                    <div className="p-3.5 rounded-lg bg-[var(--admin-control)] border border-[var(--admin-border)] text-xs text-[var(--admin-text)] leading-relaxed whitespace-pre-wrap">
                       {dossier.description || "No description provided."}
                     </div>
                   </div>
@@ -587,18 +581,18 @@ export default function OrganizationsQueuePage() {
             {/* TAB 2: TEAM */}
             {activeTab === "team" && (
               <div className="space-y-3">
-                <div className="p-5 rounded-xl bg-[#111821] border border-[#2A3644] overflow-hidden">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#A7B1BE] mb-3">
+                <div className="p-5 rounded-xl bg-[var(--admin-surface)] border border-[var(--admin-border)] overflow-hidden">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--admin-muted)] mb-3">
                     Active Organization Roster
                   </h3>
 
                   {!dossier.members || dossier.members.length === 0 ? (
-                    <p className="text-xs text-[#627084]">No members recorded.</p>
+                    <p className="text-xs text-[var(--admin-muted)]">No members recorded.</p>
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs">
                         <thead>
-                          <tr className="border-b border-[#2A3644] text-[#A7B1BE] font-mono text-[10px]">
+                          <tr className="border-b border-[var(--admin-border)] text-[var(--admin-muted)] text-[10px]">
                             <th className="py-2 px-3">Name</th>
                             <th className="py-2 px-3">Email</th>
                             <th className="py-2 px-3">Role</th>
@@ -606,32 +600,32 @@ export default function OrganizationsQueuePage() {
                             <th className="py-2 px-3">Joined</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#1D2733]">
+                        <tbody className="divide-y divide-[var(--admin-border)]">
                           {dossier.members.map((m) => (
-                            <tr key={m._id} className="hover:bg-[#17212C]/50">
-                              <td className="py-2.5 px-3 font-semibold text-white">
+                            <tr key={m._id} className="hover:bg-[var(--admin-control)]/50">
+                              <td className="py-2.5 px-3 font-semibold text-[var(--admin-text)]">
                                 {m.userId?.name || "User"}
                               </td>
-                              <td className="py-2.5 px-3 text-[#A7B1BE] font-mono">
+                              <td className="py-2.5 px-3 text-[var(--admin-muted)] font-mono">
                                 {m.userId?.email || "—"}
                               </td>
                               <td className="py-2.5 px-3">
-                                <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#17212C] text-[#6FD3D8] border border-[#2A3644]">
+                                <span className="text-[11px] px-2 py-0.5 rounded bg-[var(--admin-control)] text-[var(--admin-accent)] border border-[var(--admin-border)]">
                                   {m.role}
                                 </span>
                               </td>
                               <td className="py-2.5 px-3">
                                 <span
-                                  className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                                  className={`text-[10px] px-1.5 py-0.5 rounded ${
                                     m.status === "ACTIVE"
-                                      ? "text-emerald-400"
-                                      : "text-amber-400"
+                                      ? "text-emerald-800"
+                                      : "text-amber-800"
                                   }`}
                                 >
                                   {m.status}
                                 </span>
                               </td>
-                              <td className="py-2.5 px-3 text-[#627084]">
+                              <td className="py-2.5 px-3 text-[var(--admin-muted)]">
                                 {new Date(m.createdAt).toLocaleDateString()}
                               </td>
                             </tr>
@@ -647,32 +641,32 @@ export default function OrganizationsQueuePage() {
             {/* TAB 3: AUDIT EVENTS */}
             {activeTab === "events" && (
               <div className="space-y-3">
-                <div className="p-5 rounded-xl bg-[#111821] border border-[#2A3644]">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#A7B1BE] mb-3 flex items-center gap-2">
-                    <FaHistory className="text-[#6FD3D8]" />
+                <div className="p-5 rounded-xl bg-[var(--admin-surface)] border border-[var(--admin-border)]">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--admin-muted)] mb-3 flex items-center gap-2">
+                    <FaHistory className="text-[var(--admin-accent)]" />
                     <span>Immutable Audit Log</span>
                   </h3>
 
                   {!dossier.events || dossier.events.length === 0 ? (
-                    <p className="text-xs text-[#627084]">No audit records recorded.</p>
+                    <p className="text-xs text-[var(--admin-muted)]">No audit records recorded.</p>
                   ) : (
                     <div className="space-y-2">
                       {dossier.events.map((evt) => (
                         <div
                           key={evt._id}
-                          className="p-3 rounded-lg bg-[#17212C] border border-[#2A3644] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                          className="p-3 rounded-lg bg-[var(--admin-control)] border border-[var(--admin-border)] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                         >
                           <div>
-                            <span className="font-mono text-[#6FD3D8] font-bold">
+                            <span className="text-[var(--admin-accent)] font-bold">
                               {evt.action}
                             </span>
                             {evt.reason && (
-                              <p className="text-[11px] text-[#A7B1BE] mt-0.5">
+                              <p className="text-[11px] text-[var(--admin-muted)] mt-0.5">
                                 Reason: {evt.reason}
                               </p>
                             )}
                           </div>
-                          <span className="text-[10px] font-mono text-[#627084]">
+                          <span className="text-[10px] text-[var(--admin-muted)]">
                             {new Date(evt.createdAt).toLocaleString()}
                           </span>
                         </div>
@@ -688,13 +682,13 @@ export default function OrganizationsQueuePage() {
 
       {/* REJECT VERIFICATION MODAL */}
       {showRejectModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="reject-org-modal-title">
-          <div className="bg-[#111821] border border-[#2A3644] rounded-xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto my-auto">
-            <h3 id="reject-org-modal-title" className="text-base font-bold text-white flex items-center gap-2">
-              <FaTimesCircle className="text-amber-500" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="reject-org-modal-title">
+          <div className="bg-[var(--admin-surface)] border border-[var(--admin-border)] rounded-xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto my-auto">
+            <h3 id="reject-org-modal-title" className="text-base font-bold text-[var(--admin-text)] flex items-center gap-2">
+              <FaTimesCircle className="text-amber-800" />
               <span>Reject Verification Request</span>
             </h3>
-            <p className="text-xs text-[#A7B1BE] leading-relaxed">
+            <p className="text-xs text-[var(--admin-muted)] leading-relaxed">
               Provide an administrative explanation for rejecting this organization's verification request. The organization will remain active in unverified status.
             </p>
             <textarea
@@ -702,7 +696,7 @@ export default function OrganizationsQueuePage() {
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="e.g. Website domain does not match institutional registrant; unconfirmed credentials..."
-              className="w-full p-3 text-xs bg-[#17212C] border border-[#2A3644] rounded-lg text-white focus:outline-none focus:border-[#6FD3D8]"
+              className="w-full p-3 text-xs bg-[var(--admin-control)] border border-[var(--admin-border)] rounded-lg text-[var(--admin-text)] focus:outline-none focus:border-[var(--admin-accent)]"
             />
             <div className="flex justify-end gap-2 pt-2">
               <button
@@ -711,7 +705,7 @@ export default function OrganizationsQueuePage() {
                   setShowRejectModal(false);
                   setRejectReason("");
                 }}
-                className="px-3.5 py-1.5 rounded-lg text-xs text-[#A7B1BE] hover:text-white bg-[#17212C] cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg text-xs text-[var(--admin-muted)] hover:text-[var(--admin-text)] bg-[var(--admin-control)] cursor-pointer"
               >
                 Cancel
               </button>
@@ -730,13 +724,13 @@ export default function OrganizationsQueuePage() {
 
       {/* SUSPEND ORGANIZATION MODAL */}
       {showSuspendModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="suspend-org-modal-title">
-          <div className="bg-[#111821] border border-[#2A3644] rounded-xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto my-auto">
-            <h3 id="suspend-org-modal-title" className="text-base font-bold text-red-400 flex items-center gap-2">
-              <FaBan className="text-red-500" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="suspend-org-modal-title">
+          <div className="bg-[var(--admin-surface)] border border-[var(--admin-border)] rounded-xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto my-auto">
+            <h3 id="suspend-org-modal-title" className="text-base font-bold text-red-800 flex items-center gap-2">
+              <FaBan className="text-red-800" />
               <span>Suspend Organization</span>
             </h3>
-            <p className="text-xs text-[#A7B1BE] leading-relaxed">
+            <p className="text-xs text-[var(--admin-muted)] leading-relaxed">
               Suspending an organization immediately blocks its members from drafting, submitting, or publishing new reference articles under its byline.
             </p>
             <textarea
@@ -744,7 +738,7 @@ export default function OrganizationsQueuePage() {
               value={suspendReason}
               onChange={(e) => setSuspendReason(e.target.value)}
               placeholder="e.g. Violation of neutral reference guidelines; disputed institutional ownership..."
-              className="w-full p-3 text-xs bg-[#17212C] border border-[#2A3644] rounded-lg text-white focus:outline-none focus:border-[#6FD3D8]"
+              className="w-full p-3 text-xs bg-[var(--admin-control)] border border-[var(--admin-border)] rounded-lg text-[var(--admin-text)] focus:outline-none focus:border-[var(--admin-accent)]"
             />
             <div className="flex justify-end gap-2 pt-2">
               <button
@@ -753,7 +747,7 @@ export default function OrganizationsQueuePage() {
                   setShowSuspendModal(false);
                   setSuspendReason("");
                 }}
-                className="px-3.5 py-1.5 rounded-lg text-xs text-[#A7B1BE] hover:text-white bg-[#17212C] cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg text-xs text-[var(--admin-muted)] hover:text-[var(--admin-text)] bg-[var(--admin-control)] cursor-pointer"
               >
                 Cancel
               </button>

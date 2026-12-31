@@ -324,14 +324,7 @@ router.post("/articles/:id/approve", async (req, res) => {
           internalNote: `Editorial review approved by ${req.user.email}. Publication held: contributor plan limit reached (${publishErr.message})`
         });
 
-        // Update contributor trust statistics for editorial success
-        const contributor = await User.findById(article.contributorId);
-        if (contributor) {
-          contributor.trustStats = contributor.trustStats || { totalApprovals: 0, totalRejections: 0 };
-          contributor.trustStats.totalApprovals = (contributor.trustStats.totalApprovals || 0) + 1;
-          await contributor.save();
-        }
-
+        // Count the approval once, when the article is actually published.
         return res.status(200).json({
           message: "Article editorially approved. Publication is held pending plan capacity.",
           editorialDecision: "APPROVED",

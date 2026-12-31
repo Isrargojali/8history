@@ -16,9 +16,7 @@ const ALLOWED_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
 
 // Configure multer for image uploads with validation and limits
 const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, "uploads/"); // Folder to store images
-  },
+  destination: path.join(__dirname, '../uploads'),
   filename: function (req, file, cb) {
     const ext = path.extname(file.originalname).toLowerCase();
     cb(null, `${Date.now()}-${file.fieldname}${ext}`);

@@ -187,7 +187,9 @@ function validateCreativePayload(payload) {
     errors.push("Creative destination URL is required.");
   } else {
     try {
-      validateDestinationUrl(payload.destinationUrl);
+      const internalStory = payload.blogId && /^[a-f0-9]{24}$/i.test(String(payload.blogId))
+        && payload.destinationUrl === "/blogs/" + payload.blogId;
+      if (!internalStory) validateDestinationUrl(payload.destinationUrl);
     } catch (e) {
       errors.push(e.message);
     }

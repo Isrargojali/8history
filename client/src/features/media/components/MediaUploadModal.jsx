@@ -48,8 +48,8 @@ export default function MediaUploadModal({
   const [credit, setCredit] = useState("");
   const [usageType, setUsageType] = useState(initialUsageType);
   const [licenseType, setLicenseType] = useState("UNKNOWN");
-  const [copyrightHolder, setCopyrightHolder] = useState("");
-  const [sourceUrl, setSourceUrl] = useState("");
+  const [copyrightHolder] = useState("");
+  const [sourceUrl] = useState("");
 
   // Upload status
   const [isUploading, setIsUploading] = useState(false);
@@ -176,10 +176,10 @@ export default function MediaUploadModal({
             </div>
             <div>
               <h2 id="media-upload-title" className="text-base font-bold text-slate-900">
-                Upload Media Asset
+                Upload image
               </h2>
               <p className="text-xs text-slate-500">
-                JPEG, PNG, or WebP up to 10MB. Stored with provenance and responsive variants.
+                JPEG, PNG or WebP up to 10 MB.
               </p>
             </div>
           </div>
@@ -263,7 +263,7 @@ export default function MediaUploadModal({
             <div className="sm:col-span-2 space-y-1.5">
               <div className="flex items-center justify-between">
                 <label htmlFor="media-alt-text" className="block text-xs font-bold text-slate-700">
-                  Alternative Text (Alt Text)
+                  Alt text
                 </label>
                 <label className="flex items-center gap-1.5 text-[11px] text-slate-500 cursor-pointer">
                   <input
@@ -292,14 +292,14 @@ export default function MediaUploadModal({
                 className="w-full p-2.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-100 disabled:text-slate-400"
               />
               <p className="text-[11px] text-slate-400">
-                Important for accessibility. Required before reference article submission.
+                Describe the image for readers who can’t see it.
               </p>
             </div>
 
             {/* Caption */}
             <div className="space-y-1">
               <label htmlFor="media-caption" className="block text-xs font-bold text-slate-700">
-                Editorial Caption
+                Caption
               </label>
               <input
                 id="media-caption"
@@ -314,7 +314,7 @@ export default function MediaUploadModal({
             {/* Credit */}
             <div className="space-y-1">
               <label htmlFor="media-credit" className="block text-xs font-bold text-slate-700">
-                Attribution / Photographer
+                Photo credit
               </label>
               <input
                 id="media-credit"
@@ -329,7 +329,7 @@ export default function MediaUploadModal({
             {/* Usage Type */}
             <div className="space-y-1">
               <label htmlFor="media-usage" className="block text-xs font-bold text-slate-700">
-                Intended Usage
+                Image use
               </label>
               <select
                 id="media-usage"

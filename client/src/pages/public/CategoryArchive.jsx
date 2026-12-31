@@ -90,8 +90,8 @@ export default function CategoryArchive() {
   const categoryName = category?.name || slug?.replace("-", " ") || "Category Archive";
   const canonicalUrl =
     currentPage > 1
-      ? `https://www.8bloggen.com/category/${slug}?page=${currentPage}`
-      : `https://www.8bloggen.com/category/${slug}`;
+      ? `https://8history.com/category/${slug}?page=${currentPage}`
+      : `https://8history.com/category/${slug}`;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -101,20 +101,20 @@ export default function CategoryArchive() {
         "@type": "ListItem",
         "position": 1,
         "name": "Reference Home",
-        "item": "https://www.8bloggen.com/"
+        "item": "https://8history.com/"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": categoryName,
-        "item": `https://www.8bloggen.com/category/${slug}`
+        "item": `https://8history.com/category/${slug}`
       }
     ]
   };
 
   return (
     <div className="voices-home flex-1">
-      <SEO title={`${categoryName} — 8bloggen Reference`}
+      <SEO title={`${categoryName} — 8bloggen`}
         description={category.description || `Explore sourced articles about ${categoryName}.`}
         canonicalUrl={canonicalUrl} ogType="website" jsonLd={jsonLd} />
 

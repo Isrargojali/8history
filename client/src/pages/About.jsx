@@ -7,7 +7,7 @@ export default function About() {
     <>
       <SEO title="About 8bloggen | Stories from everywhere"
         description="8bloggen brings together personal stories and sourced articles from communities everywhere. Meet the people behind the writing and explore their sources."
-        canonicalUrl="https://www.8bloggen.com/about" ogType="website" />
+        canonicalUrl="https://8history.com/about" ogType="website" />
 
       <header className="border-b border-[#d2ddd2] bg-[#edf4ee] px-5 py-9 sm:py-14">
         <div className="mx-auto max-w-[65ch]">

@@ -1,7 +1,6 @@
 // client/src/pages/workspace/PlanUsagePage.jsx
 
 import React, { useState, useEffect, useContext } from "react";
-import { AuthContext } from "../../context/AuthContext";
 import { WorkspaceContext } from "../../context/WorkspaceContext";
 import {
   getMySubscription,
@@ -33,7 +32,6 @@ function formatBytes(bytes) {
 }
 
 export default function PlanUsagePage() {
-  const { user } = useContext(AuthContext);
   const { activeWorkspace } = useContext(WorkspaceContext);
 
   const isOrg = activeWorkspace?.type === "organization" && activeWorkspace.orgId;
@@ -46,7 +44,7 @@ export default function PlanUsagePage() {
 
   const [subscription, setSubscription] = useState(null);
   const [usage, setUsage] = useState(null);
-  const [availablePlans, setAvailablePlans] = useState([]);
+  const [, setAvailablePlans] = useState([]);
 
   const fetchData = async (isManualRefresh = false) => {
     if (isManualRefresh) {
@@ -104,7 +102,7 @@ export default function PlanUsagePage() {
   if (loading) {
     return (
       <div className="py-24 text-center">
-        <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-slate-300 border-t-indigo-600 mb-4" />
+        <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-slate-300 border-t-blue-600 mb-4" />
         <p className="text-sm font-medium text-slate-500">Loading plan and usage snapshot...</p>
       </div>
     );
@@ -113,7 +111,6 @@ export default function PlanUsagePage() {
   const plan = subscription?.plan || usage?.plan || { name: "Free", limits: {} };
   const limits = usage?.limits || plan.limits || {};
   const currentUsage = usage?.usage || {};
-  const warnings = usage?.warnings || {};
 
   // Metrics
   const pubLimit = limits.publishedArticles || 1;
@@ -131,23 +128,19 @@ export default function PlanUsagePage() {
   const imagesPerArticle = limits.imagesPerArticle || 3;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="space-y-6">
       {/* Header Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
         <div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              {isOrg ? "Organization Plan & Quotas" : "Contributor Plan & Usage"}
+              Plan and usage
             </h1>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
               {plan.name || "Default Plan"}
             </span>
           </div>
-          <p className="text-sm text-slate-600 mt-1">
-            {isOrg
-              ? "Resource quotas and publishing capacity for this publishing organization."
-              : "Monitor your published article capacity, media cloud storage, and plan allowances."}
-          </p>
+
         </div>
 
         <div className="flex items-center gap-3">
@@ -158,7 +151,7 @@ export default function PlanUsagePage() {
             className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg shadow-2xs hover:bg-slate-50 transition disabled:opacity-50"
           >
             <FaSyncAlt className={`text-xs ${refreshing ? "animate-spin" : ""}`} />
-            {refreshing ? "Refreshing..." : "Refresh Usage"}
+            {refreshing ? "Refreshing..." : "Refresh"}
           </button>
         </div>
       </div>
@@ -171,10 +164,10 @@ export default function PlanUsagePage() {
       )}
 
       {/* Editorial vs Commercial Separation Notice (Part 13 & 40) */}
-      <div className="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100 flex items-start gap-3 text-xs text-indigo-900 leading-relaxed">
-        <FaShieldAlt className="text-indigo-600 mt-0.5 shrink-0 text-base" />
+      <div className="p-4 rounded-xl bg-blue-50/60 border border-blue-100 flex items-start gap-3 text-xs text-blue-900 leading-relaxed">
+        <FaShieldAlt className="text-blue-600 mt-0.5 shrink-0 text-base" />
         <div>
-          <span className="font-bold">Editorial Integrity Principle:</span> Plan quotas manage platform storage and publishing resource capacity only. Paid plans never bypass article verification, skip editorial moderation, or alter source citation requirements.
+          All plans follow the same review and sourcing standards.
         </div>
       </div>
 
@@ -184,7 +177,7 @@ export default function PlanUsagePage() {
         <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
-              <div className="w-10 h-10 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
+              <div className="w-10 h-10 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600">
                 <FaFileAlt className="text-lg" />
               </div>
               <span
@@ -214,7 +207,7 @@ export default function PlanUsagePage() {
                     ? "bg-rose-500"
                     : pubPercent >= 80
                     ? "bg-amber-500"
-                    : "bg-indigo-600"
+                    : "bg-blue-600"
                 }`}
                 style={{ width: `${pubPercent}%` }}
               />
@@ -261,7 +254,7 @@ export default function PlanUsagePage() {
               </span>
             </div>
 
-            <h3 className="text-sm font-semibold text-slate-700">Cloud Media Storage</h3>
+            <h3 className="text-sm font-semibold text-slate-700">Media storage</h3>
             <div className="mt-2 flex items-baseline gap-2">
               <span className="text-2xl font-bold tracking-tight text-slate-900">
                 {formatBytes(storageUsed)}
@@ -399,9 +392,9 @@ export default function PlanUsagePage() {
       <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-100">
           <div>
-            <h2 className="text-base font-bold text-slate-900">Subscription & Entitlements</h2>
+            <h2 className="text-base font-bold text-slate-900">Subscription</h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Plan configuration and features currently associated with your account.
+              Your current plan
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -441,7 +434,7 @@ export default function PlanUsagePage() {
         {plan.features && plan.features.length > 0 && (
           <div className="mt-6">
             <span className="text-xs font-semibold text-slate-600 uppercase tracking-wider block mb-2">
-              Included Plan Capabilities
+              Features
             </span>
             <div className="flex flex-wrap gap-2">
               {plan.features.map((feat) => (
@@ -462,7 +455,7 @@ export default function PlanUsagePage() {
           <div>
             <h4 className="text-sm font-bold text-slate-800">Need higher publishing capacity?</h4>
             <p className="text-xs text-slate-600 mt-0.5">
-              For additional published article capacity, larger storage allocations, or team expansions, please contact the platform administration team.
+              Need more space or seats? Contact us.
             </p>
           </div>
           <button

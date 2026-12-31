@@ -34,19 +34,19 @@ test("Phase 10.12 — Technical SEO, Crawlability & Social Metadata Hardening Su
   // ---------------------------------------------------------------------------
   await t.test("1. Canonical URL Generation & Domain Consistency", async (t1) => {
     await t1.test("generates normalized canonical URL with single trailing slash only for homepage", () => {
-      const home = buildCanonicalUrl("/", "https://www.8bloggen.com/");
-      assert.strictEqual(home, "https://www.8bloggen.com/");
+      const home = buildCanonicalUrl("/", "https://8history.com/");
+      assert.strictEqual(home, "https://8history.com/");
 
-      const article = buildCanonicalUrl("/articles/deosai-plains", "https://www.8bloggen.com");
-      assert.strictEqual(article, "https://www.8bloggen.com/articles/deosai-plains");
+      const article = buildCanonicalUrl("/articles/deosai-plains", "https://8history.com");
+      assert.strictEqual(article, "https://8history.com/articles/deosai-plains");
 
-      const category = buildCanonicalUrl("/category/geography-places", "https://www.8bloggen.com");
-      assert.strictEqual(category, "https://www.8bloggen.com/category/geography-places");
+      const category = buildCanonicalUrl("/category/geography-places", "https://8history.com");
+      assert.strictEqual(category, "https://8history.com/category/geography-places");
     });
 
     await t1.test("handles leading/trailing slashes cleanly without double slashes or undefined", () => {
-      const url = buildCanonicalUrl("articles/history-gilgit/", "https://www.8bloggen.com/");
-      assert.strictEqual(url, "https://www.8bloggen.com/articles/history-gilgit/");
+      const url = buildCanonicalUrl("articles/history-gilgit/", "https://8history.com/");
+      assert.strictEqual(url, "https://8history.com/articles/history-gilgit/");
       assert.ok(!url.includes("//articles"));
       assert.ok(!url.includes("undefined"));
     });
@@ -93,7 +93,7 @@ test("Phase 10.12 — Technical SEO, Crawlability & Social Metadata Hardening Su
       const seoData = {
         title: `Malicious ${maliciousPayload}`,
         description: `Attack ${maliciousPayload}`,
-        canonicalUrl: `https://www.8bloggen.com/articles/${maliciousPayload}`,
+        canonicalUrl: `https://8history.com/articles/${maliciousPayload}`,
         ogType: "article"
       };
 
@@ -189,8 +189,8 @@ test("Phase 10.12 — Technical SEO, Crawlability & Social Metadata Hardening Su
       const mockArticle = {
         slug: "attabad-lake-formation",
         coverImage: {
-          url: "https://www.8bloggen.com/uploads/attabad.webp",
-          variants: { og: { url: "https://www.8bloggen.com/uploads/attabad-og.webp" } },
+          url: "https://8history.com/uploads/attabad.webp",
+          variants: { og: { url: "https://8history.com/uploads/attabad-og.webp" } },
           altText: "Attabad Lake in Hunza Valley"
         },
         publishedRevisionId: { title: "Geological Formation of Attabad Lake" }
@@ -200,7 +200,7 @@ test("Phase 10.12 — Technical SEO, Crawlability & Social Metadata Hardening Su
       const tags = renderMetaTags(seo);
 
       assert.ok(tags.includes('<meta name="twitter:card" content="summary_large_image">'));
-      assert.ok(tags.includes('property="og:image" content="https://www.8bloggen.com/uploads/attabad-og.webp"'));
+      assert.ok(tags.includes('property="og:image" content="https://8history.com/uploads/attabad-og.webp"'));
       assert.ok(tags.includes('property="og:image:width" content="1200"'));
       assert.ok(tags.includes('property="og:image:height" content="630"'));
       assert.ok(tags.includes('property="og:image:alt" content="Attabad Lake in Hunza Valley"'));
@@ -224,13 +224,13 @@ test("Phase 10.12 — Technical SEO, Crawlability & Social Metadata Hardening Su
   // ---------------------------------------------------------------------------
   await t.test("6. Homepage Schema with SearchAction", async (t6) => {
     await t6.test("outputs WebSite schema with predictable SearchAction query template", () => {
-      const homeSeo = buildHomepageSeo("https://www.8bloggen.com");
+      const homeSeo = buildHomepageSeo("https://8history.com");
       const website = homeSeo.jsonLd["@graph"].find((item) => item["@type"] === "WebSite");
 
       assert.ok(website);
-      assert.strictEqual(website.url, "https://www.8bloggen.com/");
+      assert.strictEqual(website.url, "https://8history.com/");
       assert.strictEqual(website.potentialAction["@type"], "SearchAction");
-      assert.strictEqual(website.potentialAction.target, "https://www.8bloggen.com/search?q={search_term_string}");
+      assert.strictEqual(website.potentialAction.target, "https://8history.com/search?q={search_term_string}");
       assert.strictEqual(website.potentialAction["query-input"], "required name=search_term_string");
     });
   });
@@ -260,7 +260,7 @@ test("Phase 10.12 — Technical SEO, Crawlability & Social Metadata Hardening Su
       assert.ok(res.text.includes("Disallow: /api/"));
 
       // Sitemap declaration
-      assert.ok(res.text.includes("Sitemap: https://www.8bloggen.com/sitemap.xml"));
+      assert.ok(res.text.includes("Sitemap: https://8history.com/sitemap.xml"));
     });
   });
 
@@ -278,7 +278,7 @@ test("Phase 10.12 — Technical SEO, Crawlability & Social Metadata Hardening Su
       assert.ok(res.text.includes("</urlset>"));
 
       // Homepage entry
-      assert.ok(res.text.includes("<loc>https://www.8bloggen.com/</loc>"));
+      assert.ok(res.text.includes("<loc>https://8history.com/</loc>"));
 
       // Excludes private routes
       assert.ok(!res.text.includes("/workspace/"));
@@ -317,7 +317,7 @@ test("Phase 10.12 — Technical SEO, Crawlability & Social Metadata Hardening Su
       const seo = {
         title: "Baltit Fort Reference | 8bloggen",
         description: "Historical dossier on Baltit Fort in Karimabad, Hunza.",
-        canonicalUrl: "https://www.8bloggen.com/articles/baltit-fort",
+        canonicalUrl: "https://8history.com/articles/baltit-fort",
         ogType: "article"
       };
 
@@ -325,7 +325,7 @@ test("Phase 10.12 — Technical SEO, Crawlability & Social Metadata Hardening Su
       assert.ok(!result.includes("<title>Old Title</title>"));
       assert.ok(result.includes("<title>Baltit Fort Reference | 8bloggen</title>"));
       assert.ok(result.includes('property="og:type" content="article"'));
-      assert.ok(result.includes('href="https://www.8bloggen.com/articles/baltit-fort"'));
+      assert.ok(result.includes('href="https://8history.com/articles/baltit-fort"'));
       assert.ok(result.includes('</head>'));
     });
   });

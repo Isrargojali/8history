@@ -26,7 +26,7 @@ const AdminAdvertisingPage = lazy(() => import("./pages/internal/AdminAdvertisin
 const ContactInboxPage = lazy(() => import("./pages/internal/ContactInboxPage"));
 
 // Public Editorial Experience (Phase 5, 6, & Hardening)
-import PublicEditorialLayout from "./components/layout/PublicEditorialLayout";
+import CommunityLayout from "./components/layout/CommunityLayout";
 import ErrorBoundary from "./components/common/ErrorBoundary";
 import ReferenceHome from "./pages/public/ReferenceHome";
 const ArticleReader = lazy(() => import("./pages/public/ArticleReader"));
@@ -255,7 +255,7 @@ function App() {
             </Routes>
           </Suspense>
         ) : (
-          <PublicEditorialLayout>
+          <CommunityLayout>
             <ErrorBoundary>
               <Suspense fallback={<LoadingFallback />}>
                 <Routes>
@@ -271,6 +271,7 @@ function App() {
                   <Route path="/login" element={<Login />} />
                   <Route path="/auth" element={<Navigate to="/login" replace />} />
                   <Route path="/signup" element={<Signup />} />
+                  <Route path="/admin" element={<Navigate to="/admin/login" replace />} />
                   <Route path="/admin/login" element={<Login />} />
                   <Route path="/admin/signup" element={<Navigate to="/signup" replace />} />
 
@@ -311,7 +312,7 @@ function App() {
                 </Routes>
               </Suspense>
             </ErrorBoundary>
-          </PublicEditorialLayout>
+          </CommunityLayout>
         )}
       </WorkspaceProvider>
     </AuthProvider>

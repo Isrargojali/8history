@@ -73,7 +73,7 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs overflow-y-auto animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs overflow-y-auto animate-fadeIn"
       onClick={closeOnBackdrop ? onClose : undefined}
       role="dialog"
       aria-modal="true"
@@ -85,7 +85,7 @@ export default function Modal({
         tabIndex={-1}
         className={`w-full ${maxWidthClass} ${
           isAdmin
-            ? "bg-[#131720] text-[#EAEDF1] border border-[#252A37] rounded-2xl shadow-2xl"
+            ? "bg-[var(--admin-surface)] text-[var(--admin-text)] border border-[var(--admin-border)] rounded-2xl shadow-2xl"
             : "bg-white rounded-lg shadow-2xl border border-slate-200"
         } overflow-hidden my-8 max-h-[90vh] flex flex-col focus:outline-hidden ${className}`}
         onClick={(e) => e.stopPropagation()}
@@ -94,7 +94,7 @@ export default function Modal({
         {(title || onClose) && (
           <div
             className={`flex items-center justify-between px-6 py-4 shrink-0 ${
-              isAdmin ? "border-b border-[#252A37]" : "border-b border-slate-200"
+              isAdmin ? "border-b border-[var(--admin-border)]" : "border-b border-slate-200"
             }`}
           >
             <div>
@@ -103,7 +103,7 @@ export default function Modal({
                   id={titleId}
                   className={
                     isAdmin
-                      ? "text-lg font-medium text-[#EAEDF1] admin-heading-serif leading-snug"
+                      ? "text-lg font-medium text-[var(--admin-text)] admin-heading-serif leading-snug"
                       : "text-lg font-semibold text-slate-900 leading-snug"
                   }
                 >
@@ -113,7 +113,7 @@ export default function Modal({
               {description && (
                 <p
                   id={descId}
-                  className={isAdmin ? "text-xs text-[#93A1B5] mt-1" : "text-xs text-slate-500 mt-1"}
+                  className={isAdmin ? "text-xs text-[var(--admin-muted)] mt-1" : "text-xs text-slate-500 mt-1"}
                 >
                   {description}
                 </p>
@@ -126,7 +126,7 @@ export default function Modal({
                 aria-label="Close dialog"
                 className={`p-1.5 rounded-lg transition-colors ml-4 cursor-pointer ${
                   isAdmin
-                    ? "text-[#93A1B5] hover:text-[#EAEDF1] hover:bg-[#181D26]"
+                    ? "text-[var(--admin-muted)] hover:text-[var(--admin-text)] hover:bg-[var(--admin-control)]"
                     : "text-slate-400 hover:text-slate-600 hover:bg-slate-100"
                 }`}
               >
@@ -143,7 +143,7 @@ export default function Modal({
         {footer && (
           <div
             className={`px-6 py-4 shrink-0 flex items-center justify-end gap-3 ${
-              isAdmin ? "bg-[#0F131B] border-t border-[#252A37]" : "bg-slate-50 border-t border-slate-200"
+              isAdmin ? "bg-[var(--admin-control)] border-t border-[var(--admin-border)]" : "bg-slate-50 border-t border-slate-200"
             }`}
           >
             {footer}

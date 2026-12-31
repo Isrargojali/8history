@@ -219,6 +219,7 @@ export default function EditArticle() {
     }
 
     try {
+      clearTimeout(autosaveTimer.current);
       setIsSubmitting(true);
 
       // Save latest state first
@@ -277,39 +278,19 @@ export default function EditArticle() {
 
         <div>
           <h1 className="text-2xl font-bold font-editorial text-slate-900">
-            Article Submitted for Review
+            Submitted for review
           </h1>
           <p className="text-sm text-slate-600 mt-2 max-w-lg mx-auto leading-relaxed">
-            Your article <strong className="text-slate-800 font-semibold">"{title}"</strong> is waiting for the next review stage.
+            Our editors will review <strong>“{title}”</strong> and its sources.
           </p>
         </div>
 
-        <div className="p-5 rounded-xl border border-slate-200 bg-white text-left space-y-3 shadow-2xs">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Next Steps in Workflow
-          </h2>
-          <ul className="text-xs text-slate-600 space-y-2">
-            <li className="flex items-start gap-2">
-              <span className="text-blue-600 font-bold">•</span>
-              <span><strong>Source and editorial checks</strong> will run before publication in Phase 4.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-blue-600 font-bold">•</span>
-              <span>Your article is currently queued in <span className="font-semibold text-slate-800">Submitted</span> state.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-blue-600 font-bold">•</span>
-              <span>If you need to edit this submission, you can return it to Draft at any time.</span>
-            </li>
-          </ul>
-        </div>
-
-        <div className="pt-2 flex justify-center gap-3">
+        <div className="pt-2 flex flex-wrap justify-center gap-3">
           <Link
             to="/workspace/articles"
             className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs"
           >
-            Back to My Articles
+            My stories
           </Link>
           <button
             type="button"
@@ -329,16 +310,17 @@ export default function EditArticle() {
     : { name: article?.contributorId?.name || "Personal Contributor", isOrg: false };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="space-y-5 max-w-5xl mx-auto">
+      <h1 className="sr-only">Edit story</h1>
       {/* Top Header: Navigation, Status Badge & Revision */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-slate-200">
+        <div className="flex flex-wrap items-center gap-3">
           <Link
             to="/workspace/articles"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition"
           >
             <FaArrowLeft className="text-[10px]" />
-            <span>Articles</span>
+            <span>My stories</span>
           </Link>
 
           <span className="text-slate-300" aria-hidden="true">/</span>
@@ -352,7 +334,7 @@ export default function EditArticle() {
             </span>
           )}
 
-          <span className="inline-flex items-center gap-1 text-xs text-slate-500 font-mono">
+          <span className="hidden sm:inline-flex items-center gap-1 text-xs text-slate-500">
             <FaHistory className="text-[10px]" />
             <span>Revision #{revisionNumber}</span>
           </span>
@@ -370,10 +352,10 @@ export default function EditArticle() {
             <button
               type="button"
               onClick={() => saveDraft(false)}
-              disabled={isSaving}
-              className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition cursor-pointer"
+              disabled={isSaving || isSubmitting}
+              className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold transition cursor-pointer"
             >
-              {isSaving ? "Saving..." : "Save Draft"}
+              {isSaving ? "Saving..." : "Save draft"}
             </button>
           )}
         </div>
@@ -407,7 +389,7 @@ export default function EditArticle() {
           <div className="flex items-center gap-2">
             <FaExclamationCircle className="text-orange-600 text-base shrink-0" />
             <h3 className="text-sm font-bold">
-              Changes Requested by Editorial Moderation
+              Changes requested
             </h3>
           </div>
           <p className="text-xs text-orange-900 leading-relaxed">
@@ -470,7 +452,7 @@ export default function EditArticle() {
             </button>
           </div>
           <p className="text-xs text-rose-900 leading-relaxed">
-            {latestModeration?.reason || "This submission did not satisfy the regional encyclopedia reference standards. Your original research and writing are preserved above, and you can create a new revised draft anytime."}
+            {latestModeration?.reason || "You can use this story and its sources to start a revised draft."}
           </p>
         </div>
       )}
@@ -494,7 +476,7 @@ export default function EditArticle() {
               </h3>
               <p className="text-xs text-amber-800/90 mt-0.5 max-w-xl">
                 {status === "PUBLISHED"
-                  ? "This article is published in the regional reference catalog."
+                  ? "This story is published."
                   : "This submission is queued in the editorial pipeline. Unlocking will return it to Draft status for further editing."}
               </p>
             </div>
@@ -516,11 +498,11 @@ export default function EditArticle() {
       {/* Editor Content Area */}
       <div className="space-y-6">
         {/* Section 1: Title, Category & Summary */}
-        <section className="p-6 rounded-2xl bg-white border border-[#D8E0EA] shadow-2xs space-y-5">
+        <section className="p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-5">
           {/* Article Title (H1) */}
           <div>
             <label htmlFor="edit-article-title" className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-              Article Title <span className="text-red-500">*</span>
+              Title <span className="text-red-500">*</span>
             </label>
             <input
               id="edit-article-title"
@@ -528,7 +510,7 @@ export default function EditArticle() {
               value={title}
               disabled={isLockedForReview}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Baltit Fort or Shina Language Dialectology"
+              placeholder="Give your story a title"
               className="w-full text-xl sm:text-2xl font-bold font-editorial text-slate-900 placeholder:text-slate-300 border-0 border-b border-slate-200 pb-2 focus:ring-0 focus:border-blue-600 transition outline-none disabled:bg-transparent disabled:text-slate-700"
             />
           </div>
@@ -541,11 +523,22 @@ export default function EditArticle() {
             disabled={isLockedForReview}
           />
 
+          <ArticleEditor
+            ref={editorRef}
+            content={contentHTML}
+            disabled={isLockedForReview}
+            onChange={(html) => setContentHTML(html)}
+            onOpenMediaPicker={isLockedForReview ? null : () => setMediaPickerMode("body")}
+          />
+          <AiAssistantPanel editorRef={editorRef} sources={sources} disabled={isLockedForReview} />
+        </section>
+
+        <section className="p-6 rounded-2xl bg-white border border-slate-200 space-y-5">
           {/* Summary / Lead Abstract */}
           <div>
             <div className="flex items-baseline justify-between mb-1">
               <label htmlFor="edit-article-summary" className="block text-xs font-bold text-slate-700">
-                Article Summary / Abstract
+                Summary
               </label>
               <span className="text-[11px] text-slate-400">1–3 sentences</span>
             </div>
@@ -555,7 +548,7 @@ export default function EditArticle() {
               value={summary}
               disabled={isLockedForReview}
               onChange={(e) => setSummary(e.target.value)}
-              placeholder="Write 1–3 sentences explaining what this reference article covers."
+              placeholder="What is your story about?"
               className="w-full p-3 text-xs sm:text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-800 disabled:bg-slate-50 disabled:text-slate-600"
             />
           </div>
@@ -564,7 +557,7 @@ export default function EditArticle() {
           <div>
             <div className="flex items-baseline justify-between mb-1.5">
               <label className="block text-xs font-bold text-slate-700">
-                Article Cover Image (Optional)
+                Cover image (optional)
               </label>
               <span className="text-[11px] text-slate-400">Featured visual / header</span>
             </div>
@@ -612,7 +605,7 @@ export default function EditArticle() {
                 className="w-full py-4 border-2 border-dashed border-slate-300 hover:border-blue-400 rounded-lg flex items-center justify-center gap-2 text-xs font-semibold text-slate-600 hover:text-blue-600 hover:bg-white transition"
               >
                 <FaCamera className="text-slate-400 text-sm" />
-                <span>Add Cover Image</span>
+                <span>Add cover</span>
               </button>
             ) : (
               <p className="text-xs text-slate-400 italic">No cover image attached.</p>
@@ -620,34 +613,8 @@ export default function EditArticle() {
           </div>
         </section>
 
-        {/* Section 2: Article Body Editor */}
-        <section className="p-6 rounded-2xl bg-white border border-[#D8E0EA] shadow-2xs space-y-3">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">
-                Article Body
-              </h2>
-              <p className="text-xs text-slate-500">
-                Structured reference documentation. Headings H2 and H3, citations, and blockquotes.
-              </p>
-            </div>
-            <span className="text-[11px] text-slate-400 font-mono">
-              Max width: 820px
-            </span>
-          </div>
-
-          <ArticleEditor
-            ref={editorRef}
-            content={contentHTML}
-            disabled={isLockedForReview}
-            onChange={(html) => setContentHTML(html)}
-            onOpenMediaPicker={isLockedForReview ? null : () => setMediaPickerMode("body")}
-          />
-          <AiAssistantPanel editorRef={editorRef} sources={sources} disabled={isLockedForReview} />
-        </section>
-
         {/* Section 3: Sources & Evidence Management */}
-        <section className="p-6 rounded-2xl bg-white border border-[#D8E0EA] shadow-2xs">
+        <section className="p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs">
           <SourceList
             sources={sources}
             disabled={isLockedForReview}
@@ -691,7 +658,7 @@ export default function EditArticle() {
           }}
           organizationId={article?.organizationId || null}
           filterUsageType={mediaPickerMode === "cover" ? "ARTICLE_COVER" : "ARTICLE_IMAGE"}
-          title={mediaPickerMode === "cover" ? "Select Article Cover Image" : "Insert Image into Article Body"}
+          title={mediaPickerMode === "cover" ? "Choose cover" : "Insert image"}
         />
       )}
     </div>

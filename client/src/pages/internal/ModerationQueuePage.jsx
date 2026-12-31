@@ -1,7 +1,7 @@
 // client/src/pages/internal/ModerationQueuePage.jsx
 
 import React, { useState, useEffect, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import {
   getModerationQueue,
   getArticleForReview,
@@ -38,6 +38,7 @@ export default function ModerationQueuePage() {
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [showApproveConfirm, setShowApproveConfirm] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
+  const [publication, setPublication] = useState(null);
   const [actionError, setActionError] = useState("");
 
   // Structured feedback form
@@ -154,20 +155,18 @@ export default function ModerationQueuePage() {
         dossier.currentRevision?._id ||
         dossier.article?.currentRevisionId;
 
-      await approveArticle(dossier.article._id, {
+      const result = await approveArticle(dossier.article._id, {
         revisionId,
         internalNote
       });
       setShowApproveConfirm(false);
       setInternalNote("");
-      await fetchQueue();
-      // Clear selected or select next
-      const remaining = queue.filter((item) => item._id !== dossier.article._id);
-      if (remaining.length > 0) {
-        handleSelectArticle(remaining[0]._id);
-      } else {
+      setPublication(result);
+      if (result.article?.status === "PUBLISHED") {
         setSelectedId(null);
         setDossier(null);
+        setMobileView("queue");
+        navigate("/internal/moderation", { replace: true });
       }
     } catch (err) {
       setActionError(err.response?.data?.error || "Failed to approve article.");
@@ -282,20 +281,20 @@ export default function ModerationQueuePage() {
   const renderSlaBadge = (slaStatus, remainingHours) => {
     if (slaStatus === "OVERDUE") {
       return (
-        <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-[#E1594F]/20 text-[#E1594F] border border-[#E1594F]/40 font-semibold animate-pulse">
+        <span className="px-2 py-0.5 rounded text-[11px] bg-[var(--admin-danger)]/20 text-[var(--admin-danger)] border border-[var(--admin-danger)]/40 font-semibold animate-pulse">
           OVERDUE ({remainingHours}h)
         </span>
       );
     }
     if (slaStatus === "APPROACHING") {
       return (
-        <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-[#E0A23D]/20 text-[#E0A23D] border border-[#E0A23D]/40 font-semibold">
+        <span className="px-2 py-0.5 rounded text-[11px] bg-amber-800/20 text-amber-800 border border-amber-200/40 font-semibold">
           SLA: {remainingHours}h left
         </span>
       );
     }
     return (
-      <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-[#17212C] text-[#A7B1BE] border border-[#2A3644]">
+      <span className="px-2 py-0.5 rounded text-[11px] bg-[var(--admin-control)] text-[var(--admin-muted)] border border-[var(--admin-border)]">
         SLA: {remainingHours}h left
       </span>
     );
@@ -304,17 +303,17 @@ export default function ModerationQueuePage() {
   const getItemStatusBadge = (status) => {
     switch (status) {
       case "MODERATOR_REVIEW":
-        return { text: "Review", class: "bg-[#6FD3D8]/20 text-[#6FD3D8] border-[#6FD3D8]/40" };
+        return { text: "Review", class: "bg-[var(--admin-accent)]/20 text-[var(--admin-accent)] border-[var(--admin-accent)]/40" };
       case "SUBMITTED":
-        return { text: "Submitted", class: "bg-[#4A90E2]/20 text-[#4A90E2] border-[#4A90E2]/40" };
+        return { text: "Submitted", class: "bg-[var(--admin-accent)]/20 text-[var(--admin-accent)] border-[var(--admin-accent)]/40" };
       case "AUTOMATED_CHECK":
-        return { text: "Verifying", class: "bg-[#E0A23D]/20 text-[#E0A23D] border-[#E0A23D]/40" };
+        return { text: "Verifying", class: "bg-amber-800/20 text-amber-800 border-amber-200/40" };
       case "NEEDS_CHANGES":
-        return { text: "Flagged", class: "bg-[#E1594F]/20 text-[#E1594F] border-[#E1594F]/40" };
+        return { text: "Flagged", class: "bg-[var(--admin-danger)]/20 text-[var(--admin-danger)] border-[var(--admin-danger)]/40" };
       case "PUBLISHED":
-        return { text: "Live", class: "bg-[#4CAF6D]/20 text-[#4CAF6D] border-[#4CAF6D]/40" };
+        return { text: "Live", class: "bg-[var(--admin-success)]/20 text-[var(--admin-success)] border-[var(--admin-success)]/40" };
       default:
-        return { text: status, class: "bg-[#17212C] text-[#A7B1BE] border-[#2A3644]" };
+        return { text: status, class: "bg-[var(--admin-control)] text-[var(--admin-muted)] border-[var(--admin-border)]" };
     }
   };
 
@@ -330,29 +329,30 @@ export default function ModerationQueuePage() {
   const activeRevision = dossier?.revision || dossier?.currentRevision || {};
 
   return (
-    <div className="flex-1 flex flex-col md:flex-row h-[calc(100vh-64px-37px)] overflow-hidden">
+    <div className="desk-queue flex flex-col md:flex-row h-[calc(100dvh-69px)] overflow-hidden">
       {/* ------------------------------------------------------------- */}
       {/* LEFT COLUMN: Queue List                                       */}
       {/* ------------------------------------------------------------- */}
       <aside
-        className={`w-full md:w-96 lg:w-[440px] bg-[#111821] border-r border-[#2A3644] flex-col h-full overflow-hidden ${
+        className={`w-full md:w-96 lg:w-[440px] bg-[var(--admin-surface)] border-r border-[var(--admin-border)] flex-col h-full overflow-hidden ${
           mobileView === "dossier" ? "hidden md:flex" : "flex"
         }`}
       >
         {/* Queue Header & Filters */}
-        <div className="p-4 border-b border-[#2A3644] bg-[#111821] space-y-3">
+
+        <div className="p-4 border-b border-[var(--admin-border)] bg-[var(--admin-surface)] space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-base font-semibold text-white tracking-tight">
-                Review Queue
+              <h1 className="text-base font-semibold text-[var(--admin-text)] tracking-tight">
+                Reviews
               </h1>
-              <p className="text-xs text-[#A7B1BE]">
-                {pagination.total} submission{pagination.total === 1 ? "" : "s"} under editorial workflow
+              <p className="text-xs text-[var(--admin-muted)]">
+                {pagination.total} submission{pagination.total === 1 ? "" : "s"}
               </p>
             </div>
             <button
               onClick={fetchQueue}
-              className="text-xs text-[#6FD3D8] hover:text-white px-2.5 py-1 rounded bg-[#17212C] border border-[#2A3644] hover:bg-[#2A3644] transition-all cursor-pointer font-medium"
+              className="text-xs text-[var(--admin-accent)] hover:text-[var(--admin-text)] px-2.5 py-1 rounded bg-[var(--admin-control)] border border-[var(--admin-border)] hover:bg-[var(--admin-border)] transition-all cursor-pointer font-medium"
               title="Refresh Queue"
             >
               Refresh
@@ -360,17 +360,17 @@ export default function ModerationQueuePage() {
           </div>
 
           {/* Status Tabs */}
-          <div className="grid grid-cols-4 gap-1 bg-[#0B0F14] p-1 rounded border border-[#2A3644] text-[11px] font-medium">
+          <div className="grid grid-cols-4 gap-1 bg-[var(--admin-background)] p-1 rounded border border-[var(--admin-border)] text-[11px] font-medium">
             <button
               onClick={() => setStatusFilter("PENDING")}
               className={`py-1.5 rounded text-center transition-all cursor-pointer flex items-center justify-center gap-1 ${
                 statusFilter === "PENDING"
-                  ? "bg-[#17212C] text-[#6FD3D8] font-semibold border border-[#2A3644]"
-                  : "text-[#A7B1BE] hover:text-white"
+                  ? "bg-[var(--admin-control)] text-[var(--admin-accent)] font-semibold border border-[var(--admin-border)]"
+                  : "text-[var(--admin-muted)] hover:text-[var(--admin-text)]"
               }`}
             >
               <span>Pending</span>
-              <span className="text-[10px] px-1 py-0.2 rounded bg-[#2A3644]/80 text-[#6FD3D8] font-mono">
+              <span className="text-[10px] px-1 py-0.2 rounded bg-[var(--admin-border)]/80 text-[var(--admin-accent)] font-mono">
                 {counts.pending}
               </span>
             </button>
@@ -378,12 +378,12 @@ export default function ModerationQueuePage() {
               onClick={() => setStatusFilter("NEEDS_CHANGES")}
               className={`py-1.5 rounded text-center transition-all cursor-pointer flex items-center justify-center gap-1 ${
                 statusFilter === "NEEDS_CHANGES"
-                  ? "bg-[#17212C] text-[#E1594F] font-semibold border border-[#2A3644]"
-                  : "text-[#A7B1BE] hover:text-white"
+                  ? "bg-[var(--admin-control)] text-[var(--admin-danger)] font-semibold border border-[var(--admin-border)]"
+                  : "text-[var(--admin-muted)] hover:text-[var(--admin-text)]"
               }`}
             >
               <span>Flagged</span>
-              <span className="text-[10px] px-1 py-0.2 rounded bg-[#2A3644]/80 text-[#E1594F] font-mono">
+              <span className="text-[10px] px-1 py-0.2 rounded bg-[var(--admin-border)]/80 text-[var(--admin-danger)] font-mono">
                 {counts.needsChanges}
               </span>
             </button>
@@ -391,12 +391,12 @@ export default function ModerationQueuePage() {
               onClick={() => setStatusFilter("ALL")}
               className={`py-1.5 rounded text-center transition-all cursor-pointer flex items-center justify-center gap-1 ${
                 statusFilter === "ALL"
-                  ? "bg-[#17212C] text-white font-semibold border border-[#2A3644]"
-                  : "text-[#A7B1BE] hover:text-white"
+                  ? "bg-[var(--admin-control)] text-[var(--admin-text)] font-semibold border border-[var(--admin-border)]"
+                  : "text-[var(--admin-muted)] hover:text-[var(--admin-text)]"
               }`}
             >
               <span>All</span>
-              <span className="text-[10px] px-1 py-0.2 rounded bg-[#2A3644]/80 text-white font-mono">
+              <span className="text-[10px] px-1 py-0.2 rounded bg-[var(--admin-border)]/80 text-[var(--admin-text)] font-mono">
                 {counts.all}
               </span>
             </button>
@@ -404,12 +404,12 @@ export default function ModerationQueuePage() {
               onClick={() => setStatusFilter("PUBLISHED")}
               className={`py-1.5 rounded text-center transition-all cursor-pointer flex items-center justify-center gap-1 ${
                 statusFilter === "PUBLISHED"
-                  ? "bg-[#17212C] text-[#4CAF6D] font-semibold border border-[#2A3644]"
-                  : "text-[#A7B1BE] hover:text-white"
+                  ? "bg-[var(--admin-control)] text-[var(--admin-success)] font-semibold border border-[var(--admin-border)]"
+                  : "text-[var(--admin-muted)] hover:text-[var(--admin-text)]"
               }`}
             >
               <span>Live</span>
-              <span className="text-[10px] px-1 py-0.2 rounded bg-[#2A3644]/80 text-[#4CAF6D] font-mono">
+              <span className="text-[10px] px-1 py-0.2 rounded bg-[var(--admin-border)]/80 text-[var(--admin-success)] font-mono">
                 {counts.published}
               </span>
             </button>
@@ -422,12 +422,12 @@ export default function ModerationQueuePage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search title / author..."
-              className="text-xs bg-[#17212C] text-white border border-[#2A3644] rounded px-2.5 py-1.5 focus:outline-none focus:border-[#6FD3D8]"
+              className="text-xs bg-[var(--admin-control)] text-[var(--admin-text)] border border-[var(--admin-border)] rounded px-2.5 py-1.5 focus:outline-none focus:border-[var(--admin-accent)]"
             />
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="text-xs bg-[#17212C] text-white border border-[#2A3644] rounded px-2.5 py-1.5 focus:outline-none focus:border-[#6FD3D8]"
+              className="text-xs bg-[var(--admin-control)] text-[var(--admin-text)] border border-[var(--admin-border)] rounded px-2.5 py-1.5 focus:outline-none focus:border-[var(--admin-accent)]"
             >
               <option value="">All Categories</option>
               <option value="history">History & Heritage</option>
@@ -441,18 +441,18 @@ export default function ModerationQueuePage() {
         </div>
 
         {/* Queue Items Scrollable List */}
-        <div className="flex-1 overflow-y-auto divide-y divide-[#2A3644]/50">
+        <div className="flex-1 overflow-y-auto divide-y divide-[var(--admin-border)]/50">
           {loadingQueue ? (
-            <div className="p-8 text-center text-xs text-[#A7B1BE]">
-              <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-[#6FD3D8] mx-auto mb-2"></div>
+            <div className="p-8 text-center text-xs text-[var(--admin-muted)]">
+              <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-[var(--admin-accent)] mx-auto mb-2"></div>
               Loading queue...
             </div>
           ) : filteredQueue.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[#A7B1BE] space-y-1">
-              <p className="font-medium text-white">No articles found in this filter.</p>
+            <div className="p-8 text-center text-xs text-[var(--admin-muted)] space-y-1">
+              <p className="font-medium text-[var(--admin-text)]">No submissions here.</p>
               <p className="text-[11px]">
                 {statusFilter === "PENDING"
-                  ? "All pending contributor submissions have been addressed."
+                  ? "You’re caught up."
                   : "Try switching tabs or adjusting search criteria."}
               </p>
             </div>
@@ -466,17 +466,17 @@ export default function ModerationQueuePage() {
                   onClick={() => handleSelectArticle(item._id)}
                   className={`p-4 cursor-pointer transition-all ${
                     isSelected
-                      ? "bg-[#17212C] border-l-4 border-l-[#6FD3D8]"
-                      : "hover:bg-[#17212C]/60 border-l-4 border-l-transparent"
+                      ? "bg-[var(--admin-control)] border-l-4 border-l-[var(--admin-accent)]"
+                      : "hover:bg-[var(--admin-control)]/60 border-l-4 border-l-transparent"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2 mb-1.5">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-mono text-[#6FD3D8] font-medium uppercase truncate max-w-[140px]">
+                      <span className="text-xs text-[var(--admin-accent)] font-medium uppercase truncate max-w-[140px]">
                         {item.category?.name || "General"}
                       </span>
                       <span
-                        className={`px-1.5 py-0.2 rounded text-[10px] font-mono uppercase font-semibold border ${badge.class}`}
+                        className={`px-1.5 py-0.2 rounded text-[10px] uppercase font-semibold border ${badge.class}`}
                       >
                         {badge.text}
                       </span>
@@ -484,24 +484,24 @@ export default function ModerationQueuePage() {
                     {renderSlaBadge(item.sla?.slaStatus, item.sla?.remainingHours)}
                   </div>
 
-                  <h3 className="text-sm font-medium text-white line-clamp-2 mb-2">
+                  <h3 className="text-sm font-medium text-[var(--admin-text)] line-clamp-2 mb-2">
                     {item.title}
                   </h3>
 
-                  <div className="flex items-center justify-between text-xs text-[#A7B1BE]">
+                  <div className="flex items-center justify-between text-xs text-[var(--admin-muted)]">
                     <div className="flex items-center space-x-1.5">
                       <span>{item.contributor?.name}</span>
                       <span
-                        className={`px-1.5 py-0.2 rounded text-[10px] font-mono uppercase font-semibold ${
+                        className={`px-1.5 py-0.2 rounded text-[10px] uppercase font-semibold ${
                           item.contributor?.trustTier === "TRUSTED"
-                            ? "bg-[#4CAF6D]/20 text-[#4CAF6D]"
-                            : "bg-[#2A3644] text-[#A7B1BE]"
+                            ? "bg-[var(--admin-success)]/20 text-[var(--admin-success)]"
+                            : "bg-[var(--admin-border)] text-[var(--admin-muted)]"
                         }`}
                       >
                         {item.contributor?.trustTier || "NEW"}
                       </span>
                     </div>
-                    <span className="font-mono text-[11px]">
+                    <span className="text-[11px]">
                       {new Date(item.submittedAt).toLocaleDateString()}
                     </span>
                   </div>
@@ -509,14 +509,14 @@ export default function ModerationQueuePage() {
                   {/* Badges row: Oral source, source count */}
                   <div className="mt-2.5 flex items-center gap-1.5 flex-wrap">
                     {item.hasOralSources && (
-                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#E0A23D]/20 text-[#E0A23D] border border-[#E0A23D]/30">
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-800/20 text-amber-800 border border-amber-200/30">
                         Oral Source &bull; Human Review
                       </span>
                     )}
-                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono bg-[#111821] text-[#A7B1BE] border border-[#2A3644]">
+                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] bg-[var(--admin-surface)] text-[var(--admin-muted)] border border-[var(--admin-border)]">
                       {item.sourceCount} source{item.sourceCount === 1 ? "" : "s"}
                     </span>
-                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono bg-[#111821] text-[#A7B1BE] border border-[#2A3644]">
+                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] bg-[var(--admin-surface)] text-[var(--admin-muted)] border border-[var(--admin-border)]">
                       Rev #{item.revisionNumber}
                     </span>
                   </div>
@@ -546,6 +546,18 @@ export default function ModerationQueuePage() {
         renderSlaBadge={renderSlaBadge}
       />
 
+      {publication && (
+        <Modal isOpen onClose={() => setPublication(null)}
+          title={publication.article?.status === "PUBLISHED" ? "Story published" : "Publication on hold"}
+          size="sm">
+          {publication.article?.status === "PUBLISHED" ? (
+            <Link to={"/articles/" + publication.article.slug} className="text-[#004c41] underline">Read published story</Link>
+          ) : (
+            <p role="status">Approved, but the writer has reached their publishing limit. Retry when space is available.</p>
+          )}
+        </Modal>
+      )}
+
       {/* ------------------------------------------------------------- */}
       {/* MODAL: APPROVE & PUBLISH CONFIRMATION                         */}
       {/* ------------------------------------------------------------- */}
@@ -568,7 +580,7 @@ export default function ModerationQueuePage() {
                 type="button"
                 onClick={handleApprove}
                 disabled={actionLoading}
-                className="px-4 py-1.5 rounded text-xs font-semibold bg-[#4CAF6D] text-white hover:bg-[#439c60] disabled:opacity-50 cursor-pointer shadow-sm"
+                className="px-4 py-1.5 rounded text-xs font-semibold bg-[var(--admin-success)] text-white hover:bg-[var(--admin-accent-hover)] disabled:opacity-50 cursor-pointer shadow-sm"
               >
                 {actionLoading ? "Publishing..." : "Confirm & Publish"}
               </button>
@@ -576,11 +588,12 @@ export default function ModerationQueuePage() {
           }
         >
           <div className="space-y-4 text-xs text-slate-700">
+            {actionError && <p role="alert" className="text-red-700">{actionError}</p>}
             <p>
               You are approving revision{" "}
               <strong className="text-slate-900">#{activeRevision.revisionNumber || 1}</strong> of{" "}
               <strong className="text-slate-900">&ldquo;{activeRevision.title || dossier.article?.slug}&rdquo;</strong>.
-              This will atomically mark the article as <strong>PUBLISHED</strong> and make this revision the live canonical text.
+              Publication requires space on the contributor’s plan.
             </p>
             <div>
               <label className="block text-slate-600 mb-1 font-medium">
@@ -615,7 +628,7 @@ export default function ModerationQueuePage() {
               className="bg-slate-50 border border-slate-200 p-3 rounded space-y-2 relative"
             >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] text-blue-600 uppercase font-semibold">
+                <span className="text-[11px] text-blue-600 uppercase font-semibold">
                   Feedback Item #{idx + 1}
                 </span>
                 {feedbackItems.length > 1 && (
@@ -644,7 +657,7 @@ export default function ModerationQueuePage() {
 
               <div>
                 <label className="block text-[11px] text-slate-600 mb-0.5">
-                  Specific Issue: <span className="text-red-500">*</span>
+                  Specific Issue: <span className="text-red-800">*</span>
                 </label>
                 <textarea
                   value={item.issue}
@@ -725,7 +738,7 @@ export default function ModerationQueuePage() {
         <form onSubmit={handleReject} className="space-y-3 text-xs">
           <div>
             <label className="block text-slate-600 mb-1 font-medium">
-              Rejection Reason: <span className="text-red-500">*</span>
+              Rejection Reason: <span className="text-red-800">*</span>
             </label>
             <textarea
               value={rejectionReason}

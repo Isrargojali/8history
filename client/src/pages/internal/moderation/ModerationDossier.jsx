@@ -32,54 +32,54 @@ export default function ModerationDossier({
   const getStatusBadge = (status) => {
     switch (status) {
       case "PUBLISHED":
-        return "bg-[#4CAF6D]/20 text-[#4CAF6D] border-[#4CAF6D]/40";
+        return "bg-[var(--admin-success)]/20 text-[var(--admin-success)] border-[var(--admin-success)]/40";
       case "NEEDS_CHANGES":
-        return "bg-[#E1594F]/20 text-[#E1594F] border-[#E1594F]/40";
+        return "bg-[var(--admin-danger)]/20 text-[var(--admin-danger)] border-[var(--admin-danger)]/40";
       case "MODERATOR_REVIEW":
-        return "bg-[#6FD3D8]/20 text-[#6FD3D8] border-[#6FD3D8]/40";
+        return "bg-[var(--admin-accent)]/20 text-[var(--admin-accent)] border-[var(--admin-accent)]/40";
       case "SUBMITTED":
-        return "bg-[#4A90E2]/20 text-[#4A90E2] border-[#4A90E2]/40";
+        return "bg-[var(--admin-accent)]/20 text-[var(--admin-accent)] border-[var(--admin-accent)]/40";
       case "AUTOMATED_CHECK":
-        return "bg-[#E0A23D]/20 text-[#E0A23D] border-[#E0A23D]/40";
+        return "bg-amber-800/20 text-amber-800 border-amber-200/40";
       case "REJECTED":
-        return "bg-slate-700/50 text-slate-400 border-slate-600";
+        return "bg-slate-100/50 text-slate-600 border-slate-200";
       default:
-        return "bg-[#17212C] text-[#A7B1BE] border-[#2A3644]";
+        return "bg-[var(--admin-control)] text-[var(--admin-muted)] border-[var(--admin-border)]";
     }
   };
 
   return (
     <section
-      className={`flex-1 flex-col bg-[#0B0F14] overflow-hidden ${
+      className={`flex-1 flex-col bg-[var(--admin-background)] overflow-hidden ${
         mobileView === "queue" ? "hidden md:flex" : "flex"
       }`}
     >
       {loadingDossier ? (
-        <div className="flex-1 flex items-center justify-center text-xs text-[#A7B1BE]">
-          <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#6FD3D8] mr-3"></div>
+        <div className="flex-1 flex items-center justify-center text-xs text-[var(--admin-muted)]">
+          <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[var(--admin-accent)] mr-3"></div>
           Loading article review dossier...
         </div>
       ) : !dossier ? (
-        <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-[#A7B1BE]">
-          <div className="w-12 h-12 rounded-full bg-[#111821] border border-[#2A3644] flex items-center justify-center text-[#6FD3D8] text-lg font-bold mb-3">
+        <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-[var(--admin-muted)]">
+          <div className="w-12 h-12 rounded-full bg-[var(--admin-surface)] border border-[var(--admin-border)] flex items-center justify-center text-[var(--admin-accent)] text-lg font-bold mb-3">
             &para;
           </div>
-          <h3 className="text-sm font-semibold text-white mb-1">
+          <h3 className="text-sm font-semibold text-[var(--admin-text)] mb-1">
             Select an article to review
           </h3>
-          <p className="text-xs max-w-sm text-[#A7B1BE]">
-            Pick an article from the left queue to inspect sources, review automated findings, and issue editorial decisions.
+          <p className="text-xs max-w-sm text-[var(--admin-muted)]">
+            Select an article to review.
           </p>
         </div>
       ) : (
         <div className="flex-1 flex flex-col overflow-hidden">
           {/* Action & Metadata Header */}
-          <div className="border-b border-[#2A3644] bg-[#111821] px-4 sm:px-6 py-4">
+          <div className="border-b border-[var(--admin-border)] bg-[var(--admin-surface)] px-4 sm:px-6 py-4">
             {/* Mobile Back to Queue Button */}
             <button
               type="button"
               onClick={() => setMobileView("queue")}
-              className="md:hidden inline-flex items-center space-x-1.5 text-xs text-[#6FD3D8] hover:text-white font-medium mb-3 min-h-[44px]"
+              className="md:hidden inline-flex items-center space-x-1.5 text-xs text-[var(--admin-accent)] hover:text-[var(--admin-text)] font-medium mb-3 min-h-[44px]"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -90,39 +90,39 @@ export default function ModerationDossier({
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-[#17212C] text-[#6FD3D8] border border-[#2A3644]">
+                  <span className="px-2 py-0.5 rounded text-[10px] uppercase bg-[var(--admin-control)] text-[var(--admin-accent)] border border-[var(--admin-border)]">
                     {category?.name || "General"}
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold border ${getStatusBadge(
+                    className={`px-2 py-0.5 rounded text-[10px] uppercase font-semibold border ${getStatusBadge(
                       article.status
                     )}`}
                   >
                     {article.status ? article.status.replace(/_/g, " ") : "IN REVIEW"}
                   </span>
-                  <span className="text-xs text-[#A7B1BE] font-mono">
+                  <span className="text-xs text-[var(--admin-muted)] font-mono">
                     Rev #{revision.revisionNumber || 1} &bull; Submitted{" "}
                     {new Date(article.submittedAt || article.createdAt || Date.now()).toLocaleString()}
                   </span>
                   {renderSlaBadge && renderSlaBadge(sla?.slaStatus, sla?.remainingHours)}
                 </div>
-                <h2 className="text-base sm:text-lg font-bold text-white tracking-tight break-words">
+                <h2 className="text-base sm:text-lg font-bold text-[var(--admin-text)] tracking-tight break-words">
                   {revision.title || article.slug || "Untitled Article"}
                 </h2>
               </div>
 
               {/* Top Action Buttons */}
-              <div className="flex flex-wrap items-center gap-2">
+              {article.status === "PUBLISHED" ? <a className="text-sm underline" href={"/articles/" + article.slug}>Read published story</a> : <div className="flex flex-wrap items-center gap-2">
                 {!moderator ? (
                   <button
                     onClick={onClaim}
                     disabled={actionLoading}
-                    className="px-3 py-1.5 rounded text-xs font-medium bg-[#17212C] text-[#6FD3D8] border border-[#2A3644] hover:bg-[#2A3644] transition-colors cursor-pointer"
+                    className="px-3 py-1.5 rounded text-xs font-medium bg-[var(--admin-control)] text-[var(--admin-accent)] border border-[var(--admin-border)] hover:bg-[var(--admin-border)] transition-colors cursor-pointer"
                   >
                     Claim Article
                   </button>
                 ) : (
-                  <span className="text-xs font-mono text-[#A7B1BE] px-2 py-1 bg-[#17212C] rounded border border-[#2A3644]">
+                  <span className="text-xs text-[var(--admin-muted)] px-2 py-1 bg-[var(--admin-control)] rounded border border-[var(--admin-border)]">
                     Assigned: {moderator.name || moderator.email || "Moderator"}
                   </span>
                 )}
@@ -130,7 +130,7 @@ export default function ModerationDossier({
                 <button
                   onClick={onRequestChanges}
                   disabled={actionLoading}
-                  className="px-3 py-1.5 rounded text-xs font-medium bg-[#E0A23D]/20 text-[#E0A23D] border border-[#E0A23D]/40 hover:bg-[#E0A23D]/30 transition-colors cursor-pointer"
+                  className="px-3 py-1.5 rounded text-xs font-medium bg-amber-800/20 text-amber-800 border border-amber-200/40 hover:bg-amber-800/30 transition-colors cursor-pointer"
                 >
                   Request Changes
                 </button>
@@ -138,7 +138,7 @@ export default function ModerationDossier({
                 <button
                   onClick={onReject}
                   disabled={actionLoading}
-                  className="px-3 py-1.5 rounded text-xs font-medium bg-[#E1594F]/20 text-[#E1594F] border border-[#E1594F]/40 hover:bg-[#E1594F]/30 transition-colors cursor-pointer"
+                  className="px-3 py-1.5 rounded text-xs font-medium bg-[var(--admin-danger)]/20 text-[var(--admin-danger)] border border-[var(--admin-danger)]/40 hover:bg-[var(--admin-danger)]/30 transition-colors cursor-pointer"
                 >
                   Reject
                 </button>
@@ -146,55 +146,55 @@ export default function ModerationDossier({
                 <button
                   onClick={onApprove}
                   disabled={actionLoading}
-                  className="px-4 py-1.5 rounded text-xs font-semibold bg-[#4CAF6D] text-white hover:bg-[#439c60] transition-colors shadow-sm cursor-pointer"
+                  className="px-4 py-1.5 rounded text-xs font-semibold bg-[var(--admin-success)] text-white hover:bg-[var(--admin-accent-hover)] transition-colors shadow-sm cursor-pointer"
                 >
                   Approve & Publish
                 </button>
-              </div>
+              </div>}
             </div>
 
             {/* Sub-header: Contributor trust & Oral source warning */}
-            <div className="mt-3 pt-3 border-t border-[#2A3644]/60 flex flex-wrap items-center justify-between text-xs text-[#A7B1BE] gap-2">
+            <div className="mt-3 pt-3 border-t border-[var(--admin-border)]/60 flex flex-wrap items-center justify-between text-xs text-[var(--admin-muted)] gap-2">
               <div className="flex items-center space-x-3">
                 <span>
-                  Contributor: <strong className="text-white">{contributor.name || "Unknown Contributor"}</strong>
+                  Contributor: <strong className="text-[var(--admin-text)]">{contributor.name || "Unknown Contributor"}</strong>
                 </span>
                 <span
-                  className={`px-1.5 py-0.2 rounded text-[10px] font-mono uppercase font-semibold ${
+                  className={`px-1.5 py-0.2 rounded text-[10px] uppercase font-semibold ${
                     contributor.trustTier === "TRUSTED"
-                      ? "bg-[#4CAF6D]/20 text-[#4CAF6D]"
-                      : "bg-[#2A3644] text-[#A7B1BE]"
+                      ? "bg-[var(--admin-success)]/20 text-[var(--admin-success)]"
+                      : "bg-[var(--admin-border)] text-[var(--admin-muted)]"
                   }`}
                 >
                   {contributor.trustTier || "NEW"} Contributor
                 </span>
-                <span className="font-mono text-[11px]">
+                <span className="text-[11px]">
                   Approvals: {contributor.trustStats?.totalApprovals || 0} &bull; Rejections:{" "}
                   {contributor.trustStats?.totalRejections || 0}
                 </span>
               </div>
 
               {hasOralSources && (
-                <div className="text-[#E0A23D] font-medium flex items-center space-x-1.5 bg-[#E0A23D]/10 px-2 py-0.5 rounded border border-[#E0A23D]/20">
+                <div className="text-amber-800 font-medium flex items-center space-x-1.5 bg-amber-800/10 px-2 py-0.5 rounded border border-amber-200/20">
                   <span>&#9888; Contains Oral Sources &mdash; Requires Editorial Verification</span>
                 </div>
               )}
             </div>
 
             {actionError && (
-              <div className="mt-3 p-2 bg-[#E1594F]/20 border border-[#E1594F]/40 rounded text-xs text-[#E1594F]">
+              <div className="mt-3 p-2 bg-[var(--admin-danger)]/20 border border-[var(--admin-danger)]/40 rounded text-xs text-[var(--admin-danger)]">
                 {actionError}
               </div>
             )}
 
             {/* Tabs */}
-            <div className="mt-4 flex space-x-4 border-b border-[#2A3644]/60 overflow-x-auto no-scrollbar whitespace-nowrap">
+            <div className="mt-4 flex space-x-4 border-b border-[var(--admin-border)]/60 overflow-x-auto no-scrollbar whitespace-nowrap">
               <button
                 onClick={() => setActiveTab("content")}
                 className={`pb-2 text-xs font-medium border-b-2 transition-colors shrink-0 cursor-pointer ${
                   activeTab === "content"
-                    ? "border-[#6FD3D8] text-[#6FD3D8]"
-                    : "border-transparent text-[#A7B1BE] hover:text-white"
+                    ? "border-[var(--admin-accent)] text-[var(--admin-accent)]"
+                    : "border-transparent text-[var(--admin-muted)] hover:text-[var(--admin-text)]"
                 }`}
               >
                 Article Content
@@ -203,8 +203,8 @@ export default function ModerationDossier({
                 onClick={() => setActiveTab("sources")}
                 className={`pb-2 text-xs font-medium border-b-2 transition-colors shrink-0 cursor-pointer ${
                   activeTab === "sources"
-                    ? "border-[#6FD3D8] text-[#6FD3D8]"
-                    : "border-transparent text-[#A7B1BE] hover:text-white"
+                    ? "border-[var(--admin-accent)] text-[var(--admin-accent)]"
+                    : "border-transparent text-[var(--admin-muted)] hover:text-[var(--admin-text)]"
                 }`}
               >
                 Sources & Verification ({sources.length})
@@ -213,8 +213,8 @@ export default function ModerationDossier({
                 onClick={() => setActiveTab("audit")}
                 className={`pb-2 text-xs font-medium border-b-2 transition-colors shrink-0 cursor-pointer ${
                   activeTab === "audit"
-                    ? "border-[#6FD3D8] text-[#6FD3D8]"
-                    : "border-transparent text-[#A7B1BE] hover:text-white"
+                    ? "border-[var(--admin-accent)] text-[var(--admin-accent)]"
+                    : "border-transparent text-[var(--admin-muted)] hover:text-[var(--admin-text)]"
                 }`}
               >
                 Audit History ({moderationEvents.length})
@@ -228,22 +228,22 @@ export default function ModerationDossier({
             {activeTab === "content" && (
               <div className="max-w-4xl mx-auto space-y-6">
                 {revision.summary && (
-                  <div className="bg-[#111821] border border-[#2A3644] p-4 rounded-lg">
-                    <h4 className="text-xs uppercase font-mono text-[#6FD3D8] tracking-wider mb-1">
+                  <div className="bg-[var(--admin-surface)] border border-[var(--admin-border)] p-4 rounded-lg">
+                    <h4 className="text-xs uppercase text-[var(--admin-accent)] tracking-wider mb-1">
                       Executive Summary
                     </h4>
-                    <p className="text-sm text-[#F2F4F7] leading-relaxed">
+                    <p className="text-sm text-[var(--admin-text)] leading-relaxed">
                       {revision.summary}
                     </p>
                   </div>
                 )}
 
-                <div className="bg-[#111821] border border-[#2A3644] p-6 rounded-lg">
-                  <h3 className="text-lg font-serif font-bold text-white mb-4 border-b border-[#2A3644] pb-2">
+                <div className="bg-[var(--admin-surface)] border border-[var(--admin-border)] p-6 rounded-lg">
+                  <h3 className="text-lg font-serif font-bold text-[var(--admin-text)] mb-4 border-b border-[var(--admin-border)] pb-2">
                     {revision.title || article.slug}
                   </h3>
                   <div
-                    className="prose prose-invert max-w-none text-sm text-[#F2F4F7] leading-relaxed space-y-4"
+                    className="prose max-w-none text-sm text-[var(--admin-text)] leading-relaxed space-y-4"
                     dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(revision.contentHTML || "") }}
                   />
                 </div>
@@ -254,24 +254,24 @@ export default function ModerationDossier({
             {activeTab === "sources" && (
               <div className="max-w-4xl mx-auto space-y-6">
                 {/* Automated Verification Summary Banner */}
-                <div className="bg-[#111821] border border-[#2A3644] p-4 rounded-lg">
-                  <h4 className="text-xs uppercase font-mono text-[#6FD3D8] tracking-wider mb-3">
+                <div className="bg-[var(--admin-surface)] border border-[var(--admin-border)] p-4 rounded-lg">
+                  <h4 className="text-xs uppercase text-[var(--admin-accent)] tracking-wider mb-3">
                     Automated Verification Summary
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                    <div className="bg-[#17212C] p-3 rounded border border-[#2A3644]">
-                      <span className="text-[#A7B1BE] block mb-1">Stage 0 &bull; Structure</span>
-                      <span className="text-[#4CAF6D] font-semibold font-mono">Passed (Deterministic)</span>
+                    <div className="bg-[var(--admin-control)] p-3 rounded border border-[var(--admin-border)]">
+                      <span className="text-[var(--admin-muted)] block mb-1">Stage 0 &bull; Structure</span>
+                      <span className="text-[var(--admin-success)] font-semibold font-mono">Passed (Deterministic)</span>
                     </div>
-                    <div className="bg-[#17212C] p-3 rounded border border-[#2A3644]">
-                      <span className="text-[#A7B1BE] block mb-1">Stage 1 &bull; Reachability</span>
-                      <span className="text-[#6FD3D8] font-semibold font-mono">
+                    <div className="bg-[var(--admin-control)] p-3 rounded border border-[var(--admin-border)]">
+                      <span className="text-[var(--admin-muted)] block mb-1">Stage 1 &bull; Reachability</span>
+                      <span className="text-[var(--admin-accent)] font-semibold font-mono">
                         {sources.filter((s) => s.type === "web").length} Web Link(s) Inspected
                       </span>
                     </div>
-                    <div className="bg-[#17212C] p-3 rounded border border-[#2A3644]">
-                      <span className="text-[#A7B1BE] block mb-1">Stage 2 &bull; Advisory Support</span>
-                      <span className="text-[#E0A23D] font-semibold font-mono">
+                    <div className="bg-[var(--admin-control)] p-3 rounded border border-[var(--admin-border)]">
+                      <span className="text-[var(--admin-muted)] block mb-1">Stage 2 &bull; Advisory Support</span>
+                      <span className="text-amber-800 font-semibold font-mono">
                         {hasOralSources ? "Human Review Enforced" : "Standard Review"}
                       </span>
                     </div>
@@ -280,73 +280,73 @@ export default function ModerationDossier({
 
                 {/* Sources List */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-white">
+                  <h4 className="text-sm font-semibold text-[var(--admin-text)]">
                     Submitted Citations ({sources.length})
                   </h4>
 
                   {sources.length === 0 ? (
-                    <div className="bg-[#111821] border border-[#2A3644] p-4 rounded-lg text-xs text-[#A7B1BE]">
+                    <div className="bg-[var(--admin-surface)] border border-[var(--admin-border)] p-4 rounded-lg text-xs text-[var(--admin-muted)]">
                       No citations listed for this article revision.
                     </div>
                   ) : (
                     sources.map((src, idx) => (
                       <div
                         key={src.sourceId || src._id || idx}
-                        className="bg-[#111821] border border-[#2A3644] p-4 rounded-lg text-xs space-y-2"
+                        className="bg-[var(--admin-surface)] border border-[var(--admin-border)] p-4 rounded-lg text-xs space-y-2"
                       >
                         <div className="flex items-center justify-between">
                           <span
-                            className={`px-2 py-0.5 rounded font-mono uppercase font-semibold text-[10px] ${
+                            className={`px-2 py-0.5 rounded uppercase font-semibold text-[10px] ${
                               src.type === "oral"
-                                ? "bg-[#E0A23D]/20 text-[#E0A23D] border border-[#E0A23D]/40"
-                                : "bg-[#17212C] text-[#6FD3D8] border border-[#2A3644]"
+                                ? "bg-amber-800/20 text-amber-800 border border-amber-200/40"
+                                : "bg-[var(--admin-control)] text-[var(--admin-accent)] border border-[var(--admin-border)]"
                             }`}
                           >
                             {src.type === "oral" ? "Oral / Field Source" : "Published Web Source"}
                           </span>
-                          <span className="text-[#A7B1BE] font-mono">Citation #{idx + 1}</span>
+                          <span className="text-[var(--admin-muted)] font-mono">Citation #{idx + 1}</span>
                         </div>
 
                         {src.type === "web" ? (
                           <div>
-                            <div className="font-semibold text-white text-sm mb-1">{src.title}</div>
-                            <div className="text-[#6FD3D8] font-mono break-all mb-2">
+                            <div className="font-semibold text-[var(--admin-text)] text-sm mb-1">{src.title}</div>
+                            <div className="text-[var(--admin-accent)] break-all mb-2">
                               <a
                                 href={src.url}
                                 target="_blank"
                                 rel="noreferrer noopener"
-                                className="underline hover:text-white"
+                                className="underline hover:text-[var(--admin-text)]"
                               >
                                 {src.url}
                               </a>
                             </div>
-                            <div className="flex items-center space-x-2 text-[11px] text-[#4CAF6D] bg-[#4CAF6D]/10 px-2 py-1 rounded inline-block">
+                            <div className="flex items-center space-x-2 text-[11px] text-[var(--admin-success)] bg-[var(--admin-success)]/10 px-2 py-1 rounded inline-block">
                               <span>&check; Reachability probe verified (Safe outbound HTTP)</span>
                             </div>
                           </div>
                         ) : (
                           <div className="space-y-1.5">
-                            <div className="font-semibold text-white text-sm">
+                            <div className="font-semibold text-[var(--admin-text)] text-sm">
                               Informant: {src.personName}
                             </div>
-                            <div className="text-[#A7B1BE]">
-                              Role / Authority: <strong className="text-white">{src.role}</strong>
+                            <div className="text-[var(--admin-muted)]">
+                              Role / Authority: <strong className="text-[var(--admin-text)]">{src.role}</strong>
                             </div>
                             {src.location && (
-                              <div className="text-[#A7B1BE]">
-                                Location: <strong className="text-white">{src.location}</strong>
+                              <div className="text-[var(--admin-muted)]">
+                                Location: <strong className="text-[var(--admin-text)]">{src.location}</strong>
                               </div>
                             )}
                             {src.interviewDate && (
-                              <div className="text-[#A7B1BE]">
+                              <div className="text-[var(--admin-muted)]">
                                 Date:{" "}
-                                <strong className="text-white">
+                                <strong className="text-[var(--admin-text)]">
                                   {new Date(src.interviewDate).toLocaleDateString()}
                                 </strong>
                               </div>
                             )}
                             {src.notes && (
-                              <div className="text-[#A7B1BE] bg-[#17212C] p-2 rounded mt-2 border border-[#2A3644]">
+                              <div className="text-[var(--admin-muted)] bg-[var(--admin-control)] p-2 rounded mt-2 border border-[var(--admin-border)]">
                                 <em>Notes:</em> {src.notes}
                               </div>
                             )}
@@ -362,58 +362,58 @@ export default function ModerationDossier({
             {/* TAB 3: AUDIT HISTORY */}
             {activeTab === "audit" && (
               <div className="max-w-4xl mx-auto space-y-4">
-                <h4 className="text-sm font-semibold text-white mb-2">
+                <h4 className="text-sm font-semibold text-[var(--admin-text)] mb-2">
                   Moderation & Verification Audit Trail
                 </h4>
 
                 {moderationEvents.length === 0 ? (
-                  <div className="bg-[#111821] border border-[#2A3644] p-6 rounded-lg text-xs text-center text-[#A7B1BE]">
+                  <div className="bg-[var(--admin-surface)] border border-[var(--admin-border)] p-6 rounded-lg text-xs text-center text-[var(--admin-muted)]">
                     No previous moderation actions recorded for this article.
                   </div>
                 ) : (
                   moderationEvents.map((evt) => (
                     <div
                       key={evt._id}
-                      className="bg-[#111821] border border-[#2A3644] p-4 rounded-lg text-xs space-y-2"
+                      className="bg-[var(--admin-surface)] border border-[var(--admin-border)] p-4 rounded-lg text-xs space-y-2"
                     >
-                      <div className="flex items-center justify-between text-[#A7B1BE]">
-                        <span className="font-mono text-white font-semibold">
+                      <div className="flex items-center justify-between text-[var(--admin-muted)]">
+                        <span className="text-[var(--admin-text)] font-semibold">
                           {evt.action} by {evt.moderatorId?.name || evt.moderatorId?.email || "Editorial Desk"}
                         </span>
-                        <span className="font-mono text-[11px]">
+                        <span className="text-[11px]">
                           {new Date(evt.createdAt).toLocaleString()}
                         </span>
                       </div>
 
-                      <div className="text-[#A7B1BE]">
+                      <div className="text-[var(--admin-muted)]">
                         Transition:{" "}
-                        <span className="font-mono text-white">{evt.previousStatus}</span> &rarr;{" "}
-                        <span className="font-mono text-[#6FD3D8]">{evt.newStatus}</span>
+                        <span className="text-[var(--admin-text)]">{evt.previousStatus}</span> &rarr;{" "}
+                        <span className="text-[var(--admin-accent)]">{evt.newStatus}</span>
                       </div>
 
                       {evt.internalNote && (
-                        <div className="bg-[#17212C] p-2 rounded text-[#A7B1BE] border border-[#2A3644]">
+                        <div className="bg-[var(--admin-control)] p-2 rounded text-[var(--admin-muted)] border border-[var(--admin-border)]">
                           <em>Internal Note:</em> {evt.internalNote}
                         </div>
                       )}
 
                       {evt.structuredFeedback?.length > 0 && (
                         <div className="mt-2 space-y-1.5">
-                          <span className="text-[11px] font-mono text-[#E0A23D] uppercase font-bold">
+                          <span className="text-[11px] text-amber-800 uppercase font-bold">
                             Structured Feedback:
                           </span>
                           {evt.structuredFeedback.map((fb, fi) => (
                             <div
                               key={fi}
-                              className="bg-[#17212C] p-2.5 rounded border border-[#2A3644] text-[11px]"
+                              className="bg-[var(--admin-control)] p-2.5 rounded border border-[var(--admin-border)] text-[11px]"
                             >
                               {fb.section && (
-                                <div className="font-semibold text-white mb-1">
+                                <div className="font-semibold text-[var(--admin-text)] mb-1">
                                   Section: {fb.section}
                                 </div>
                               )}
-                              <div className="text-[#E1594F] mb-1">Issue: {fb.issue}</div>
-                              <div className="text-[#6FD3D8]">
+                              <div className="text-[var(--admin-danger)] mb-1">Issue: {fb.issue}</div>
+                              <div className="text-[var(--admin-accent)]">
                                 Suggested Action: {fb.suggestion}
                               </div>
                             </div>

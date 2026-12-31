@@ -26,7 +26,7 @@ const SANITIZER_CONFIG = {
     'src', 'alt', 'width', 'height', 'loading', 'class',
     'data-media-id', 'data-caption', 'data-credit'
   ],
-  ALLOWED_URI_REGEXP: /^(?:(?:(?:f|ht)tps?|mailto|tel):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i,
+  ALLOWED_URI_REGEXP: /^(?:(?:(?:f|ht)tps?|mailto|tel):|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i,
   FORBID_TAGS: [
     'script', 'style', 'iframe', 'object', 'embed', 'svg', 'math',
     'form', 'input', 'button', 'textarea', 'audio', 'video'

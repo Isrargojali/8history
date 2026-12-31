@@ -442,7 +442,7 @@ describe("Phase 5 — Public Reference Experience & Article Publishing Surface T
 
       assert.strictEqual(res.status, 200);
       assert.strictEqual(res.headers["content-type"].includes("xml"), true);
-      assert.ok(res.text.includes("<loc>https://www.8bloggen.com/</loc>"));
+      assert.ok(res.text.includes("<loc>https://8history.com/</loc>"));
       assert.ok(res.text.includes("/category/places"));
       assert.ok(res.text.includes("/articles/baltit-fort-guide"));
     });

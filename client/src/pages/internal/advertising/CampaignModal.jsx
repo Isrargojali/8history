@@ -18,14 +18,14 @@ export default function CampaignModal({
       isOpen={isOpen}
       onClose={onClose}
       variant="admin"
-      title={editingCampaign ? "Edit Advertising Campaign" : "New Advertising Campaign"}
-      description="Direct-sold sponsorship flight details, contextual inventory targeting, and public disclosure labels."
+      title={editingCampaign ? "Edit Advertising Campaign" : "New campaign"}
+      description="Choose dates and where the ad will appear."
       size="lg"
     >
       <form onSubmit={onSave} className="space-y-4 text-xs">
         <div>
-          <label className="block text-[11px] font-medium uppercase font-mono tracking-wider text-[var(--admin-muted)] mb-1.5">
-            Advertiser Partner <span className="text-[var(--admin-accent)]">*</span>
+          <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--admin-muted)] mb-1.5">
+            Advertiser <span className="text-[var(--admin-accent)]">*</span>
           </label>
           <select
             required
@@ -33,9 +33,9 @@ export default function CampaignModal({
             onChange={(e) => setCampaignForm({ ...campaignForm, advertiserId: e.target.value })}
             className="w-full px-3 py-2.5 rounded-lg bg-[var(--admin-input)] border border-[var(--admin-border)] text-[var(--admin-text)] text-xs focus:outline-hidden focus:border-[var(--admin-accent)] transition"
           >
-            <option value="" className="bg-[#131720] text-[var(--admin-muted)]">Select an advertiser partner...</option>
+            <option value="" className="bg-[var(--admin-surface)] text-[var(--admin-muted)]">Select an advertiser</option>
             {advertisers.map((a) => (
-              <option key={a._id} value={a._id} className="bg-[#131720] text-white">
+              <option key={a._id} value={a._id} className="bg-[var(--admin-surface)] text-[var(--admin-text)]">
                 {a.name} ({a.status})
               </option>
             ))}
@@ -43,7 +43,7 @@ export default function CampaignModal({
         </div>
 
         <div>
-          <label className="block text-[11px] font-medium uppercase font-mono tracking-wider text-[var(--admin-muted)] mb-1.5">
+          <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--admin-muted)] mb-1.5">
             Campaign Name <span className="text-[var(--admin-accent)]">*</span>
           </label>
           <input
@@ -58,8 +58,8 @@ export default function CampaignModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-[11px] font-medium uppercase font-mono tracking-wider text-[var(--admin-muted)] mb-1.5">
-              Flight Start Date <span className="text-[var(--admin-accent)]">*</span>
+            <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--admin-muted)] mb-1.5">
+              Start date <span className="text-[var(--admin-accent)]">*</span>
             </label>
             <input
               type="date"
@@ -70,8 +70,8 @@ export default function CampaignModal({
             />
           </div>
           <div>
-            <label className="block text-[11px] font-medium uppercase font-mono tracking-wider text-[var(--admin-muted)] mb-1.5">
-              Flight End Date <span className="text-[var(--admin-accent)]">*</span>
+            <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--admin-muted)] mb-1.5">
+              End date <span className="text-[var(--admin-accent)]">*</span>
             </label>
             <input
               type="date"
@@ -85,8 +85,8 @@ export default function CampaignModal({
 
         {/* Placements */}
         <div>
-          <label className="block text-[11px] font-medium uppercase font-mono tracking-wider text-[var(--admin-muted)] mb-1.5">
-            Eligible Inventory Placements <span className="text-[var(--admin-accent)]">*</span>
+          <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--admin-muted)] mb-1.5">
+            Placements <span className="text-[var(--admin-accent)]">*</span>
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 rounded-xl bg-[var(--admin-input)] border border-[var(--admin-border)]">
             {allPlacements.map((p) => {
@@ -97,7 +97,7 @@ export default function CampaignModal({
                   className={`flex items-center gap-2.5 p-2 rounded-lg transition cursor-pointer select-none text-xs ${
                     isChecked
                       ? "bg-[var(--admin-surface-raised)] text-[var(--admin-text)] border border-[var(--admin-border)]"
-                      : "text-[var(--admin-muted)] hover:text-[var(--admin-text)] hover:bg-[#181D26]"
+                      : "text-[var(--admin-muted)] hover:text-[var(--admin-text)] hover:bg-[var(--admin-control)]"
                   }`}
                 >
                   <input
@@ -127,7 +127,7 @@ export default function CampaignModal({
 
         {/* Contextual Category Targeting */}
         <div>
-          <label className="block text-[11px] font-medium uppercase font-mono tracking-wider text-[var(--admin-muted)] mb-1.5">
+          <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--admin-muted)] mb-1.5">
             Contextual Category Targeting
           </label>
           <input
@@ -138,13 +138,13 @@ export default function CampaignModal({
             placeholder="e.g. places, culture-traditions, biodiversity (comma-separated, leave blank for all)"
           />
           <span className="text-[10px] text-[var(--admin-muted)] mt-1 block">
-            Leave blank to deliver across all taxonomy categories.
+            Leave blank for the homepage sidebar. Category filters exclude the homepage.
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-[11px] font-medium uppercase font-mono tracking-wider text-[var(--admin-muted)] mb-1.5">
+            <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--admin-muted)] mb-1.5">
               Delivery Priority (1–10)
             </label>
             <input
@@ -157,7 +157,7 @@ export default function CampaignModal({
             />
           </div>
           <div>
-            <label className="block text-[11px] font-medium uppercase font-mono tracking-wider text-[var(--admin-muted)] mb-1.5">
+            <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--admin-muted)] mb-1.5">
               Public Disclosure Label
             </label>
             <input
@@ -165,14 +165,14 @@ export default function CampaignModal({
               value={campaignForm.disclosureLabel}
               onChange={(e) => setCampaignForm({ ...campaignForm, disclosureLabel: e.target.value })}
               className="w-full px-3 py-2.5 rounded-lg bg-[var(--admin-input)] border border-[var(--admin-border)] text-[var(--admin-text)] placeholder-[var(--admin-muted)]/40 text-xs focus:outline-hidden focus:border-[var(--admin-accent)] transition"
-              placeholder="Advertisement, Sponsored Partner, Commercial Flight"
+              placeholder="Sponsored"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-[11px] font-medium uppercase font-mono tracking-wider text-[var(--admin-muted)] mb-1.5">
-            Internal Flight Notes & Direct Sales Reference
+          <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--admin-muted)] mb-1.5">
+            Internal notes
           </label>
           <textarea
             rows={2}
@@ -187,13 +187,13 @@ export default function CampaignModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-[var(--admin-control)] hover:bg-[#2c3342] text-[var(--admin-text)] border border-[var(--admin-border)] text-xs font-medium transition cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-[var(--admin-control)] hover:bg-[var(--admin-surface-raised)] text-[var(--admin-text)] border border-[var(--admin-border)] text-xs font-medium transition cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-[var(--admin-accent)] hover:bg-[var(--admin-accent-hover)] text-[#0B0D14] text-xs font-semibold transition cursor-pointer shadow-sm"
+            className="px-4 py-2 rounded-lg bg-[var(--admin-accent)] hover:bg-[var(--admin-accent-hover)] text-white text-xs font-semibold transition cursor-pointer shadow-sm"
           >
             {editingCampaign ? "Save Campaign" : "Create Campaign"}
           </button>

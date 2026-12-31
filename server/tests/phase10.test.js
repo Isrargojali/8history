@@ -81,7 +81,7 @@ test("Phase 10 — Production Readiness & Launch Hardening Tests", async (t) => 
         NODE_ENV: "production",
         JWT_SECRET: "your_strong_jwt_secret_here",
         MONGO_URI: "mongodb://localhost:27017/prod",
-        ALLOWED_ORIGINS: "https://www.8bloggen.com"
+        ALLOWED_ORIGINS: "https://8history.com"
       });
       assert.strictEqual(result.isValid, false);
       assert.ok(result.errors.some((e) => e.includes("placeholder value not permitted in production")));
@@ -92,7 +92,7 @@ test("Phase 10 — Production Readiness & Launch Hardening Tests", async (t) => 
         NODE_ENV: "production",
         JWT_SECRET: "short-sec",
         MONGO_URI: "mongodb://localhost:27017/prod",
-        ALLOWED_ORIGINS: "https://www.8bloggen.com"
+        ALLOWED_ORIGINS: "https://8history.com"
       });
       assert.strictEqual(result.isValid, false);
       assert.ok(result.errors.some((e) => e.includes("minimum 16 characters required")));
@@ -115,9 +115,9 @@ test("Phase 10 — Production Readiness & Launch Hardening Tests", async (t) => 
         port: 5000,
         mongoUri: "mongodb://prod_user:SuperSecretPassword123@mongo.internal:27017/8bloggen",
         auth: { jwtSecret: "SuperSecretJwtKey987654321" },
-        cors: { allowedOrigins: ["https://www.8bloggen.com"] },
+        cors: { allowedOrigins: ["https://8history.com"] },
         media: { provider: "r2" },
-        public: { siteUrl: "https://www.8bloggen.com" }
+        public: { siteUrl: "https://8history.com" }
       };
 
       const summary = getSafeStartupSummary(sampleConfig);
@@ -186,9 +186,9 @@ test("Phase 10 — Production Readiness & Launch Hardening Tests", async (t) => 
     await t4.test("configured origin is allowed with matching header", async () => {
       const res = await request(app)
         .get("/api/health")
-        .set("Origin", "https://www.8bloggen.com");
+        .set("Origin", "https://8history.com");
       assert.strictEqual(res.status, 200);
-      assert.strictEqual(res.headers["access-control-allow-origin"], "https://www.8bloggen.com");
+      assert.strictEqual(res.headers["access-control-allow-origin"], "https://8history.com");
     });
 
     await t4.test("untrusted origin is rejected with 403 CORS error", async () => {
@@ -397,7 +397,7 @@ test("Phase 10 — Production Readiness & Launch Hardening Tests", async (t) => 
       assert.strictEqual(res.headers["content-type"].includes("xml"), true);
       assert.ok(res.text.includes("<urlset"));
       assert.ok(res.text.includes("</urlset>"));
-      assert.ok(res.text.includes("https://www.8bloggen.com/"));
+      assert.ok(res.text.includes("https://8history.com/"));
       assert.ok(!res.text.includes("/workspace/"));
       assert.ok(!res.text.includes("/internal/"));
       assert.ok(!res.text.includes("/admin/"));

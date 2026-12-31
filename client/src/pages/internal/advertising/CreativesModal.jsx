@@ -1,6 +1,7 @@
 // client/src/pages/internal/advertising/CreativesModal.jsx
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+import api from "../../../api/axios";
 import Modal from "../../../components/common/Modal";
 import { FaPlus, FaImage, FaExternalLinkAlt } from "react-icons/fa";
 
@@ -13,12 +14,32 @@ export default function CreativesModal({
   onCloseCreateCreative,
   creativeForm,
   setCreativeForm,
+  error,
   onSaveCreative
 }) {
+  const sidebar = activeCampaignCreatives?.placements?.includes("HOME_AFTER_FEATURED");
+  const [stories, setStories] = useState([]);
+  const [message, setMessage] = useState("");
+  useEffect(() => {
+    if (!sidebar || !showCreativeModal) return;
+    const controller = new AbortController();
+    setStories([]);
+    setMessage("Loading stories…");
+    api.get("/admin/advertising/stories", { signal: controller.signal })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        setStories(data.stories);
+        setMessage(data.stories.length ? "" : "Publish a community story first.");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setMessage("Could not load stories. Reopen to retry.");
+      });
+    return () => controller.abort();
+  }, [sidebar, showCreativeModal]);
   return (
     <>
       {/* Creatives List Modal */}
-      {activeCampaignCreatives && (
+      {activeCampaignCreatives && !showCreativeModal && (
         <Modal
           isOpen={Boolean(activeCampaignCreatives)}
           onClose={onCloseList}
@@ -31,15 +52,15 @@ export default function CreativesModal({
               <button
                 type="button"
                 onClick={onOpenCreateCreative}
-                className="px-3.5 py-2 rounded-lg bg-[var(--admin-accent)] hover:bg-[var(--admin-accent-hover)] text-[#0B0D14] font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition shadow-sm"
+                className="px-3.5 py-2 rounded-lg bg-[var(--admin-accent)] hover:bg-[var(--admin-accent-hover)] text-white font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition shadow-sm"
               >
                 <FaPlus className="text-[10px]" />
-                <span>Add Creative</span>
+                <span>{sidebar ? "Add sponsored post" : "Add Creative"}</span>
               </button>
               <button
                 type="button"
                 onClick={onCloseList}
-                className="px-4 py-2 rounded-lg bg-[var(--admin-control)] hover:bg-[#2c3342] text-[var(--admin-text)] border border-[var(--admin-border)] text-xs font-medium transition cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-[var(--admin-control)] hover:bg-[var(--admin-surface-raised)] text-[var(--admin-text)] border border-[var(--admin-border)] text-xs font-medium transition cursor-pointer"
               >
                 Close
               </button>
@@ -49,16 +70,16 @@ export default function CreativesModal({
           <div className="space-y-3">
             {creativesList.length === 0 ? (
               <div className="p-8 text-center text-[var(--admin-muted)] text-xs border border-dashed border-[var(--admin-border)] rounded-xl space-y-1.5">
-                <p className="font-medium text-[var(--admin-text)]">No active creatives attached to this flight.</p>
+                <p className="font-medium text-[var(--admin-text)]">No ads yet.</p>
                 <p className="text-[11px] text-[var(--admin-muted)]">
-                  Campaigns require at least one active creative asset before they can be activated and served.
+                  Add a post or ad before activating this campaign.
                 </p>
               </div>
             ) : (
               creativesList.map((cr) => (
                 <div
                   key={cr._id}
-                  className="p-4 rounded-xl bg-[var(--admin-surface)] border border-[var(--admin-border)] hover:border-[#384052] transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs"
+                  className="p-4 rounded-xl bg-[var(--admin-surface)] border border-[var(--admin-border)] hover:border-[var(--admin-border)] transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs"
                 >
                   <div className="flex items-center gap-3.5">
                     <div className="w-16 h-12 rounded-lg bg-[var(--admin-control)] border border-[var(--admin-border)] flex items-center justify-center shrink-0 overflow-hidden">
@@ -85,10 +106,10 @@ export default function CreativesModal({
 
                   <div className="flex items-center gap-2">
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold font-mono uppercase tracking-wider ${
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
                         cr.status === "ACTIVE"
-                          ? "bg-[#0F2425] text-[#3BC9A0] border border-[#3BC9A0]/30"
-                          : "bg-[#181D26] text-[var(--admin-muted)] border border-[var(--admin-border)]"
+                          ? "bg-[var(--admin-success-surface)] text-[var(--admin-success)] border border-[var(--admin-success)]/30"
+                          : "bg-[var(--admin-control)] text-[var(--admin-muted)] border border-[var(--admin-border)]"
                       }`}
                     >
                       {cr.status}
@@ -107,13 +128,33 @@ export default function CreativesModal({
           isOpen={showCreativeModal}
           onClose={onCloseCreateCreative}
           variant="admin"
-          title="Add Ad Creative Asset"
-          description="Direct copy, destination redirect URL, and reader disclosure preview."
+          title={sidebar ? "Add sponsored post" : "Add Ad Creative Asset"}
+          description={sidebar ? "Choose a published story or enter a custom link. Activate the campaign to appear in the homepage sidebar." : "Enter the headline and destination."}
           size="md"
         >
           <form onSubmit={onSaveCreative} className="space-y-4 text-xs">
+            {error && <p role="alert" className="text-red-800">{error}</p>}
+            {sidebar && (
+              <label className="block">
+                Published community story
+                <select className="mt-2 w-full rounded-lg bg-[var(--admin-input)] p-3 text-[var(--admin-text)]"
+                  value={creativeForm.blogId || ""}
+                  onChange={event => {
+                    const story = stories.find(item => item._id === event.target.value);
+                    setCreativeForm({ ...creativeForm, blogId: story?._id, headline: story?.title || "", destinationUrl: "" });
+                  }}>
+                  <option value="">Custom link</option>
+                  {stories.map(story => (
+                    <option key={story._id} value={story._id}>
+                      {story.title} · {story.author?.name || "Community"} · {new Date(story.createdAt).toLocaleDateString()}
+                    </option>
+                  ))}
+                </select>
+                {message && <span role="status">{message}</span>}
+              </label>
+            )}
             <div>
-              <label className="block text-[11px] font-medium uppercase font-mono tracking-wider text-[var(--admin-muted)] mb-1.5">
+              <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--admin-muted)] mb-1.5">
                 Headline / Primary Copy <span className="text-[var(--admin-accent)]">*</span>
               </label>
               <input
@@ -127,7 +168,7 @@ export default function CreativesModal({
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium uppercase font-mono tracking-wider text-[var(--admin-muted)] mb-1.5">
+              <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--admin-muted)] mb-1.5">
                 Body / Supporting Text
               </label>
               <textarea
@@ -139,8 +180,9 @@ export default function CreativesModal({
               />
             </div>
 
+            {!creativeForm.blogId && (
             <div>
-              <label className="block text-[11px] font-medium uppercase font-mono tracking-wider text-[var(--admin-muted)] mb-1.5">
+              <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--admin-muted)] mb-1.5">
                 Destination URL <span className="text-[var(--admin-accent)]">*</span>
               </label>
               <input
@@ -155,9 +197,10 @@ export default function CreativesModal({
                 Must be a valid https:// URL. Localhost and private intranet IP addresses are blocked.
               </span>
             </div>
+            )}
 
             <div>
-              <label className="block text-[11px] font-medium uppercase font-mono tracking-wider text-[var(--admin-muted)] mb-1.5">
+              <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--admin-muted)] mb-1.5">
                 Alt Text (Accessibility)
               </label>
               <input
@@ -171,12 +214,12 @@ export default function CreativesModal({
 
             {/* Creative Live Preview Box */}
             <div className="p-4 rounded-xl bg-[var(--admin-input)] border border-[var(--admin-border)] space-y-2">
-              <span className="text-[10px] uppercase font-mono text-[var(--admin-muted)] font-bold tracking-wider block">
+              <span className="text-[10px] uppercase text-[var(--admin-muted)] font-bold tracking-wider block">
                 Live Reader Preview
               </span>
               <div className="p-4 rounded-lg bg-[var(--admin-surface)] text-[var(--admin-text)] border border-[var(--admin-border)] space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[9px] uppercase font-mono text-[var(--admin-accent)] font-bold tracking-wider">
+                  <span className="text-[9px] uppercase text-[var(--admin-accent)] font-bold tracking-wider">
                     {activeCampaignCreatives?.disclosureLabel || "Advertisement"} &bull; 8bloggen Partner
                   </span>
                 </div>
@@ -193,15 +236,15 @@ export default function CreativesModal({
               <button
                 type="button"
                 onClick={onCloseCreateCreative}
-                className="px-4 py-2 rounded-lg bg-[var(--admin-control)] hover:bg-[#2c3342] text-[var(--admin-text)] border border-[var(--admin-border)] text-xs font-medium transition cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-[var(--admin-control)] hover:bg-[var(--admin-surface-raised)] text-[var(--admin-text)] border border-[var(--admin-border)] text-xs font-medium transition cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-[var(--admin-accent)] hover:bg-[var(--admin-accent-hover)] text-[#0B0D14] text-xs font-semibold transition cursor-pointer shadow-sm"
+                className="px-4 py-2 rounded-lg bg-[var(--admin-accent)] hover:bg-[var(--admin-accent-hover)] text-white text-xs font-semibold transition cursor-pointer shadow-sm"
               >
-                Save Creative
+                {sidebar ? "Save sponsored post" : "Save Creative"}
               </button>
             </div>
           </form>

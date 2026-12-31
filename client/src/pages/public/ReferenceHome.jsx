@@ -19,20 +19,20 @@ const homeJsonLd = {
         "@type": "WebSite",
         "name": "8bloggen",
         "alternateName": SITE_CONFIG.fullName,
-        "url": "https://www.8bloggen.com/",
+        "url": "https://8history.com/",
         "description":
           SITE_CONFIG.defaultDescription,
         "potentialAction": {
           "@type": "SearchAction",
-          "target": "https://www.8bloggen.com/search?q={search_term_string}",
+          "target": "https://8history.com/search?q={search_term_string}",
           "query-input": "required name=search_term_string"
         }
       },
       {
         "@type": "Organization",
         "name": "8bloggen",
-        "url": "https://www.8bloggen.com/",
-        "logo": "https://www.8bloggen.com/assets/logo.png"
+        "url": "https://8history.com/",
+        "logo": "https://8history.com/logo.png"
       }
     ]
   };
@@ -136,7 +136,7 @@ export default function ReferenceHome() {
   const latest = remaining.slice(moreStories.length).filter(story => !topic || story.topic === topic).slice(0, 6);
 
   return <>
-    <SEO title={SITE_CONFIG.fullName} canonicalUrl="https://www.8bloggen.com/"
+    <SEO title={SITE_CONFIG.fullName} canonicalUrl="https://8history.com/"
       description={SITE_CONFIG.defaultDescription} ogType="website" jsonLd={homeJsonLd} />
       <section className="home-hero">
         <h1><label htmlFor="home-search">Explore the stories</label></h1>

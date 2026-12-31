@@ -8,14 +8,14 @@ export const SITE_CONFIG = {
   name: "8bloggen",
   fullName: "8bloggen | Community Stories",
   tagline: "Stories from everywhere",
-  canonicalHost: "https://www.8bloggen.com",
+  canonicalHost: "https://8history.com",
   defaultDescription:
     "Explore personal stories and sourced articles about the people, places and traditions that shape everyday life.",
-  defaultOgImage: "https://www.8bloggen.com/assets/logo.png",
+  defaultOgImage: "https://8history.com/logo.png",
   publisher: {
     name: "8bloggen",
-    url: "https://www.8bloggen.com",
-    logo: "https://www.8bloggen.com/assets/logo.png"
+    url: "https://8history.com",
+    logo: "https://8history.com/logo.png"
   },
   locale: "en_US"
 };

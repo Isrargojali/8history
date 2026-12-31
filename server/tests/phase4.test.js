@@ -578,6 +578,34 @@ describe("Phase 4 — Source Verification & Moderation Tests", () => {
       assert.strictEqual(modEventCreated, true);
     });
 
+    it("records a plan hold without counting publication or changing review status", async t => {
+      const article = {
+        _id: "held-article",
+        currentRevisionId: "held-revision",
+        status: ARTICLE_STATUSES.MODERATOR_REVIEW
+      };
+      t.mock.method(Article, "findById", async () => article);
+      const articleService = require("../modules/articles/article.service");
+      t.mock.method(articleService, "publishArticle", async () => {
+        throw Object.assign(new Error("Plan limit"), { code: "PLAN_ARTICLE_LIMIT_REACHED" });
+      });
+      const event = t.mock.method(ModerationEvent, "create", async data => {
+        assert.ok(ModerationEvent.schema.path("action").enumValues.includes(data.action));
+      });
+      const save = t.mock.fn();
+      t.mock.method(User, "findById", async () => ({ save }));
+      const res = await request(app)
+        .post("/api/moderation/articles/held-article/approve")
+        .set("Authorization", "Bearer " + moderatorToken)
+        .send({ revisionId: article.currentRevisionId });
+
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.publicationEligibility.allowed, false);
+      assert.strictEqual(res.body.article.status, ARTICLE_STATUSES.MODERATOR_REVIEW);
+      assert.strictEqual(event.mock.calls[0].arguments[0].action, "APPROVE_PENDING_CAPACITY");
+      assert.strictEqual(save.mock.callCount(), 0);
+    });
+
     it("approval prevents revision mismatch / approving outdated revision (Part 29)", async () => {
       const mockArticle = {
         _id: "art-mod-mismatch",

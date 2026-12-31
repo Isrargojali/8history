@@ -224,65 +224,85 @@ select:focus-visible {
    Strictly scoped to .admin-root to isolate admin styling from public site
    ========================================================================== */
 .admin-root {
-  --admin-background: #0B0D14;
-  --admin-shell: #131720;
-  --admin-surface: #0F131B;
-  --admin-surface-raised: #181D26;
-  --admin-input: #0B0D14;
-  --admin-control: #212631;
-  --admin-border: #252A37;
-  --admin-text: #EAEDF1;
-  --admin-muted: #93A1B5;
-  --admin-accent: #F4A125;
-  --admin-accent-hover: #FFB547;
-  --admin-on-accent: #0B0D14;
-  --admin-selected: #292520;
-  --admin-icon-surface: #26221C;
-  --admin-success: #3BC9A0;
-  --admin-success-surface: #0F2425;
-  --admin-danger: #F87171;
-  --admin-danger-surface: #2B181C;
-  --admin-focus: #F4A125;
-
-  --admin-font-heading: "DM Serif Display", Georgia, "Times New Roman", serif;
-  --admin-font-ui: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-
-  background-color: var(--admin-background);
+  --forest: #004c41;
+  --admin-background: #faf8f0;
+  --admin-shell: #faf8f0;
+  --admin-surface: #fff;
+  --admin-surface-raised: #f5f8f4;
+  --admin-input: #fff;
+  --admin-control: #f3f6f2;
+  --admin-border: #d2ddd2;
+  --admin-text: #172630;
+  --admin-muted: #506274;
+  --admin-accent: var(--forest);
+  --admin-accent-hover: #083e35;
+  --admin-selected: #edf4ee;
+  --admin-success: #146747;
+  --admin-success-surface: #e6f5ed;
+  --admin-danger: #a32b31;
+  --admin-danger-surface: #fff1ef;
+  font-family: Inter, system-ui, sans-serif;
+  background: var(--admin-background);
   color: var(--admin-text);
-  font-family: var(--admin-font-ui);
+  overflow-wrap: anywhere;
 }
-
-.admin-heading-serif {
-  font-family: var(--admin-font-heading, "DM Serif Display", Georgia, "Times New Roman", serif);
-  letter-spacing: 0;
+.admin-root :focus-visible { outline: 2px solid var(--forest); outline-offset: 3px; }
+.admin-root button:not(:disabled), .admin-root select { cursor: pointer; }
+.admin-root :is(button,input:not([type=checkbox],[type=radio]),select) { min-height: 36px; }
+.admin-root :is(input,textarea,select) { min-width: 0; max-width: 100%; accent-color: var(--forest); }
+.admin-root h1, .admin-heading-serif {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -.025em;
 }
-
-.admin-ui-sans {
-  font-family: var(--admin-font-ui, "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif);
-  letter-spacing: 0;
+.admin-root h1 { font-size: clamp(30px, 3vw, 40px); line-height: 1.15; }
+.admin-root .desk-queue h1 { font-size: 26px; }
+.desk-wrap { width: min(1120px, 100% - 36px); margin-inline: auto; }
+.desk-bar { border-bottom: 1px solid var(--admin-border); }
+.desk-bar .desk-wrap { min-height: 68px; }
+.desk-links { display: flex; gap: 3px; }
+.desk-links a, .desk-menu > a {
+  display: flex; align-items: center; padding: 10px 12px;
+  font-size: 14px; color: var(--admin-muted); border-radius: 8px;
 }
-
-/* Admin keyboard focus ring */
-.admin-root a:focus-visible,
-.admin-root button:focus-visible,
-.admin-root input:focus-visible,
-.admin-root select:focus-visible,
-.admin-root textarea:focus-visible {
-  outline: 2px solid var(--admin-focus) !important;
-  outline-offset: 2px !important;
-}
-
-/* Desk card hover/focus transition */
+.desk-links a:is(:hover,[aria-current]) { background: #e4eee7; color: var(--forest); }
+.desk-menu { width: min(330px, 100%); margin: 0 0 0 auto; height: 100dvh; max-height: none; padding: 16px; color: inherit; background: var(--admin-shell); }
+.desk-menu::backdrop { background: #12231e66; }
+.desk-menu .desk-links { flex-direction: column; margin-top: 10px; }
+.desk-menu > button { padding-inline: 12px; color: var(--admin-danger); }
 .admin-desk-card {
-  background-color: var(--admin-surface);
-  border: 1px solid var(--admin-border);
-  border-radius: 16px;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  display: flex; align-items: center; gap: 14px; padding: clamp(15px, 2vw, 25px);
+  border: 1px solid var(--admin-border); border-radius: 12px; background: white;
+  transition: border-color .15s, box-shadow .15s;
+}
+.admin-desk-card svg { color: var(--forest); }
+.admin-desk-card:hover { border-color: #91b1a1; box-shadow: 0 4px 14px #004c410a; }
+.admin-root #desk > div { min-width: 0; max-width: 100%; }
+.admin-root table { overflow-wrap: normal; }
+.admin-root th { letter-spacing: .04em; }
+.admin-root .text-xs { font-size: 13px; line-height: 1.5; }
+.admin-root [role=dialog] :is(header,footer), .admin-root [role=dialog] .justify-end { flex-wrap: wrap; }
+@media (max-width: 767px) {
+  .admin-root :is(input:not([type=checkbox],[type=radio]),select,textarea) { font-size: 16px; }
+  .admin-root :is(button,input:not([type=checkbox],[type=radio]),select,.desk-links a) { min-height: 44px; }
+  .admin-root .desk-queue { height: calc(100dvh - 69px); }
+  .admin-root [role=dialog] { padding: 10px; }
+  .admin-root [role=dialog] .p-6 { padding: 16px; }
 }
 
-.admin-desk-card:hover,
-.admin-desk-card:focus-within {
-  background-color: var(--admin-surface-raised);
-  border-color: #384052;
+@media (max-width: 1023px) {
+  .desk-records, .desk-records tbody, .desk-records tr, .desk-records td { display: block; }
+  .desk-records thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+  .desk-records tr { padding: 12px 16px; }
+  .desk-records td[data-label] { padding: 5px 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  .desk-records td[data-label]:not(:first-child,:last-child)::before {
+    content: attr(data-label);
+    display: inline-block;
+    min-width: 6rem;
+    font-size: 12px;
+    color: var(--admin-muted);
+  }
+  .desk-records td:first-child { font-size: 16px; }
+  .desk-records td:last-child { display: flex; flex-wrap: wrap; gap: 6px; }
+  .desk-records td:last-child button { margin: 0; }
 }
-

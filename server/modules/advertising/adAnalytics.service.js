@@ -57,7 +57,7 @@ class AdAnalyticsService {
     await click.save();
 
     // Return stored, validated destination URL
-    return creative.destinationUrl;
+    return creative.blogId ? "/blogs/" + creative.blogId : creative.destinationUrl;
   }
 
   /**

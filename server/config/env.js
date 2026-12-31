@@ -26,8 +26,8 @@ const KNOWN_PLACEHOLDER_SECRETS = [
 ];
 
 const DEFAULT_ORIGINS = [
-  "https://www.8bloggen.com",
-  "https://8bloggen.com",
+  "https://8history.com",
+  "https://www.8history.com",
   "http://localhost:5173",
   "http://localhost:3000",
   "http://localhost:5000"
@@ -175,7 +175,7 @@ function validateEnv(rawEnv = process.env, options = {}) {
   }
 
   // 5. Public Site URL
-  const siteUrl = rawEnv.SITE_URL || rawEnv.BASE_URL || (isProduction ? "https://www.8bloggen.com" : "http://localhost:5173");
+  const siteUrl = rawEnv.SITE_URL || rawEnv.BASE_URL || (isProduction ? "https://8history.com" : "http://localhost:5173");
 
   const config = {
     env: nodeEnv,

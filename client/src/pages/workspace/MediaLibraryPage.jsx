@@ -19,11 +19,8 @@ import {
   FaCopy,
   FaCheck,
   FaExternalLinkAlt,
-  FaHdd,
-  FaLayerGroup,
   FaExclamationTriangle,
   FaTimes,
-  FaInfoCircle
 } from "react-icons/fa";
 
 export default function MediaLibraryPage() {
@@ -175,81 +172,35 @@ export default function MediaLibraryPage() {
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadeIn">
+    <div className="space-y-5">
       {/* Page Title & Action Bar */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-stone-200 dark:border-stone-800">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-200">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-primary uppercase tracking-wider mb-1">
-            <FaImage />
-            <span>Cloud Media Storage</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900 dark:text-stone-100">
-            {effectiveOrgId ? "Organization Media Library" : "Contributor Media Library"}
-          </h1>
-          <p className="text-sm text-stone-600 dark:text-stone-400 mt-1">
-            Manage high-resolution images, archival documents, photographs, and logos with attribution metadata.
-          </p>
+          <h1>Media library</h1>
         </div>
 
         <button
           type="button"
           onClick={() => setIsUploadModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary-hover text-white text-sm font-semibold rounded-lg shadow-sm hover:shadow transition"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm hover:shadow transition"
         >
           <FaCloudUploadAlt className="text-base" />
-          <span>Upload Media</span>
+          <span>Upload image</span>
         </button>
       </div>
 
       {/* Storage Metrics Banner */}
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 rounded-xl p-4 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center text-xl">
-            <FaHdd />
-          </div>
-          <div>
-            <p className="text-xs text-stone-500 font-medium">Storage Consumed</p>
-            <p className="text-xl font-bold text-stone-900 dark:text-stone-100 mt-0.5">
-              {metrics ? formatBytes(metrics.totalBytes) : "0 MB"}
-            </p>
-            <p className="text-[11px] text-stone-400 mt-0.5">Cloudflare R2 / S3 storage</p>
-          </div>
-        </div>
-
-        <div className="bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 rounded-xl p-4 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl">
-            <FaLayerGroup />
-          </div>
-          <div>
-            <p className="text-xs text-stone-500 font-medium">Total Media Assets</p>
-            <p className="text-xl font-bold text-stone-900 dark:text-stone-100 mt-0.5">
-              {metrics ? metrics.totalCount : 0}
-            </p>
-            <p className="text-[11px] text-stone-400 mt-0.5">WebP responsive variants</p>
-          </div>
-        </div>
-
-        <div className="bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 rounded-xl p-4 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl">
-            <FaInfoCircle />
-          </div>
-          <div>
-            <p className="text-xs text-stone-500 font-medium">Storage Quota Policy</p>
-            <p className="text-sm font-semibold text-stone-800 dark:text-stone-200 mt-0.5">
-              Unlimited Foundation Beta
-            </p>
-            <p className="text-[11px] text-stone-400 mt-0.5">Future tier quotas in Phase 8</p>
-          </div>
-        </div>
-      </div>
+      {metrics && <p className="text-sm text-slate-600">
+        {metrics.totalCount} {metrics.totalCount === 1 ? "image" : "images"} · {formatBytes(metrics.totalBytes)} used
+      </p>}
 
       {/* Filter and Search Bar */}
       <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Usage Type Filters */}
         <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-2 sm:pb-0">
           {[
-            { key: "ALL", label: "All Assets" },
-            { key: "ARTICLE_IMAGE", label: "Article Images" },
+            { key: "ALL", label: "All" },
+            { key: "ARTICLE_IMAGE", label: "Stories" },
             { key: "ARTICLE_COVER", label: "Covers" },
             { key: "ORGANIZATION_LOGO", label: "Logos" },
             { key: "ARCHIVAL_IMAGE", label: "Archival" }
@@ -258,10 +209,10 @@ export default function MediaLibraryPage() {
               key={tab.key}
               type="button"
               onClick={() => setSelectedTypeFilter(tab.key)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition ${
+              className={`px-2 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition ${
                 selectedTypeFilter === tab.key
-                  ? "bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900"
-                  : "bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-700"
+                  ? "bg-blue-600 text-white"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
               {tab.label}
@@ -271,13 +222,13 @@ export default function MediaLibraryPage() {
 
         {/* Search input */}
         <div className="relative w-full sm:w-64">
-          <FaSearch className="absolute left-3 top-2.5 text-stone-400 text-xs" />
+          <FaSearch className="absolute left-3 top-2.5 text-slate-400 text-xs" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search filenames, alt, captions..."
-            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-800 dark:text-stone-200 focus:outline-none focus:ring-1 focus:ring-primary"
+            placeholder="Search images"
+            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-600"
           />
         </div>
       </div>
@@ -285,27 +236,27 @@ export default function MediaLibraryPage() {
       {/* Media Grid or Empty State */}
       <div className="mt-6">
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20 text-stone-400">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-3"></div>
+          <div className="flex flex-col items-center justify-center py-20 text-slate-400">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mb-3"></div>
             <p className="text-xs">Loading media assets...</p>
           </div>
         ) : error ? (
-          <div className="p-4 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-xl text-rose-700 dark:text-rose-400 text-sm">
+          <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-sm">
             {error}
           </div>
         ) : filteredAssets.length === 0 ? (
-          <div className="text-center py-16 bg-stone-50 dark:bg-stone-900/30 border border-dashed border-stone-200 dark:border-stone-800 rounded-2xl p-8">
-            <FaImage className="mx-auto text-4xl text-stone-300 dark:text-stone-700 mb-3" />
-            <h3 className="text-base font-serif font-bold text-stone-900 dark:text-stone-100">
-              No media assets found
+          <div className="text-center py-16 bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-8">
+            <FaImage className="mx-auto text-4xl text-slate-300 mb-3" />
+            <h3 className="text-base font-serif font-bold text-slate-900">
+              No images found
             </h3>
-            <p className="text-xs text-stone-500 max-w-sm mx-auto mt-1">
-              Upload photographs, archival scans, or diagrams to illustrate your reference articles.
+            <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1">
+              Upload an image or try another filter.
             </p>
             <button
               type="button"
               onClick={() => setIsUploadModalOpen(true)}
-              className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-primary text-white text-xs font-semibold rounded-lg hover:bg-primary-hover transition"
+              className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 transition"
             >
               <FaCloudUploadAlt />
               <span>Upload your first image</span>
@@ -318,12 +269,12 @@ export default function MediaLibraryPage() {
               return (
                 <div
                   key={asset._id}
-                  className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col group"
+                  className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col group"
                 >
                   {/* Image Thumbnail with Overlay */}
                   <div
                     onClick={() => setViewingAsset(asset)}
-                    className="relative aspect-video w-full bg-stone-100 dark:bg-stone-950 cursor-pointer overflow-hidden flex items-center justify-center"
+                    className="relative aspect-video w-full bg-slate-100 cursor-pointer overflow-hidden flex items-center justify-center"
                   >
                     <img
                       src={thumbUrl}
@@ -331,7 +282,7 @@ export default function MediaLibraryPage() {
                       loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                     />
-                    <div className="absolute top-2 right-2 bg-stone-900/80 backdrop-blur-sm text-stone-200 text-[10px] px-2 py-0.5 rounded font-mono">
+                    <div className="absolute top-2 right-2 bg-slate-900/80 backdrop-blur-sm text-slate-200 text-[10px] px-2 py-0.5 rounded font-mono">
                       {asset.mimeType.replace("image/", "").toUpperCase()}
                     </div>
                     {asset.isDecorative && (
@@ -344,32 +295,32 @@ export default function MediaLibraryPage() {
                   {/* Metadata Content */}
                   <div className="p-4 flex-1 flex flex-col justify-between">
                     <div>
-                      <p className="text-xs font-bold text-stone-900 dark:text-stone-100 truncate" title={asset.originalFilename}>
+                      <p className="text-xs font-bold text-slate-900 truncate" title={asset.originalFilename}>
                         {asset.originalFilename}
                       </p>
-                      <p className="text-[11px] text-stone-500 mt-1 line-clamp-1">
+                      <p className="text-[11px] text-slate-500 mt-1 line-clamp-1">
                         {asset.altText ? `Alt: ${asset.altText}` : "(No alt text specified)"}
                       </p>
                       {asset.credit && (
-                        <p className="text-[10px] text-stone-400 mt-0.5 truncate">
+                        <p className="text-[10px] text-slate-400 mt-0.5 truncate">
                           Credit: {asset.credit}
                         </p>
                       )}
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between text-xs text-stone-500">
+                    <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                       <span>{formatBytes(asset.sizeBytes)}</span>
                       <span>{new Date(asset.createdAt).toLocaleDateString()}</span>
                     </div>
                   </div>
 
                   {/* Actions Bar */}
-                  <div className="px-4 py-2.5 bg-stone-50 dark:bg-stone-950/60 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between">
+                  <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
                     <button
                       type="button"
                       onClick={() => handleCopyUrl(asset)}
                       title="Copy Public URL"
-                      className="p-1.5 text-stone-500 hover:text-primary rounded hover:bg-stone-200 dark:hover:bg-stone-800 transition"
+                      className="p-1.5 text-slate-500 hover:text-blue-600 rounded hover:bg-slate-200 transition"
                     >
                       {copiedId === asset._id ? (
                         <FaCheck className="text-emerald-500" />
@@ -381,7 +332,7 @@ export default function MediaLibraryPage() {
                       type="button"
                       onClick={() => handleOpenEdit(asset)}
                       title="Edit Metadata"
-                      className="p-1.5 text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 rounded hover:bg-stone-200 dark:hover:bg-stone-800 transition"
+                      className="p-1.5 text-slate-500 hover:text-slate-800 rounded hover:bg-slate-200 transition"
                     >
                       <FaEdit />
                     </button>
@@ -392,7 +343,7 @@ export default function MediaLibraryPage() {
                         setDeleteError("");
                       }}
                       title="Delete Image"
-                      className="p-1.5 text-stone-400 hover:text-rose-500 rounded hover:bg-stone-200 dark:hover:bg-stone-800 transition"
+                      className="p-1.5 text-slate-400 hover:text-rose-500 rounded hover:bg-slate-200 transition"
                     >
                       <FaTrash />
                     </button>
@@ -426,30 +377,30 @@ export default function MediaLibraryPage() {
           aria-modal="true"
           aria-labelledby="edit-metadata-title"
         >
-          <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl max-w-lg w-full p-4 sm:p-6 shadow-2xl animate-fadeIn max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-stone-800">
-              <h3 id="edit-metadata-title" className="text-lg font-serif font-bold text-stone-900 dark:text-stone-100">
-                Edit Media Metadata
+          <div className="bg-white border border-slate-200 rounded-xl max-w-lg w-full p-4 sm:p-6 shadow-2xl animate-fadeIn max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+              <h3 id="edit-metadata-title" className="text-lg font-serif font-bold text-slate-900">
+                Edit image details
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingAsset(null)}
-                className="text-stone-400 hover:text-stone-600 dark:hover:text-stone-200"
+                className="text-slate-400 hover:text-slate-600"
               >
                 <FaTimes />
               </button>
             </div>
 
             {editError && (
-              <div className="mt-3 p-3 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 text-xs rounded-lg">
+              <div className="mt-3 p-3 bg-rose-50 text-rose-700 text-xs rounded-lg">
                 {editError}
               </div>
             )}
 
             <form onSubmit={handleSaveEdit} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">
-                  Alt Text (Screen Readers & Accessibility)
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Alt text
                 </label>
                 <input
                   type="text"
@@ -457,7 +408,7 @@ export default function MediaLibraryPage() {
                   value={editForm.altText}
                   onChange={(e) => setEditForm({ ...editForm, altText: e.target.value })}
                   placeholder="Describe the content of the image..."
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-800 dark:text-stone-200 disabled:opacity-50"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-800 disabled:opacity-50"
                 />
                 <div className="mt-1.5 flex items-center gap-2">
                   <input
@@ -472,16 +423,16 @@ export default function MediaLibraryPage() {
                         altText: checked ? "" : editForm.altText
                       });
                     }}
-                    className="rounded text-primary focus:ring-primary"
+                    className="rounded text-blue-600 focus:ring-blue-600"
                   />
-                  <label htmlFor="edit-decorative" className="text-xs text-stone-500">
+                  <label htmlFor="edit-decorative" className="text-xs text-slate-500">
                     Mark as decorative (empty alt text)
                   </label>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Caption
                 </label>
                 <input
@@ -489,12 +440,12 @@ export default function MediaLibraryPage() {
                   value={editForm.caption}
                   onChange={(e) => setEditForm({ ...editForm, caption: e.target.value })}
                   placeholder="e.g. Baltit Fort, Karimabad, Hunza"
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-800 dark:text-stone-200"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-800"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Credit / Attributed Author
                 </label>
                 <input
@@ -502,19 +453,19 @@ export default function MediaLibraryPage() {
                   value={editForm.credit}
                   onChange={(e) => setEditForm({ ...editForm, credit: e.target.value })}
                   placeholder="e.g. Ali Karim / 8bloggen"
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-800 dark:text-stone-200"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-800"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     License Type
                   </label>
                   <select
                     value={editForm.licenseType}
                     onChange={(e) => setEditForm({ ...editForm, licenseType: e.target.value })}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-800 dark:text-stone-200"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-800"
                   >
                     <option value="UNKNOWN">Unknown</option>
                     <option value="OWNED">Original Work</option>
@@ -526,7 +477,7 @@ export default function MediaLibraryPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Copyright Holder
                   </label>
                   <input
@@ -534,23 +485,23 @@ export default function MediaLibraryPage() {
                     value={editForm.copyrightHolder}
                     onChange={(e) => setEditForm({ ...editForm, copyrightHolder: e.target.value })}
                     placeholder="Name / Entity"
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-800 dark:text-stone-200"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-800"
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-stone-200 dark:border-stone-800">
+              <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setEditingAsset(null)}
-                  className="px-4 py-2 text-xs font-medium text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"
+                  className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-900"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSavingEdit}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary-hover rounded-lg transition disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition disabled:opacity-50"
                 >
                   {isSavingEdit ? "Saving..." : "Save Metadata"}
                 </button>
@@ -567,21 +518,21 @@ export default function MediaLibraryPage() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl max-w-md w-full p-6 shadow-2xl animate-fadeIn">
-            <div className="flex items-center gap-3 text-rose-600 dark:text-rose-400 mb-3">
+          <div className="bg-white border border-slate-200 rounded-xl max-w-md w-full p-6 shadow-2xl animate-fadeIn">
+            <div className="flex items-center gap-3 text-rose-600 mb-3">
               <FaExclamationTriangle className="text-2xl" />
-              <h3 className="text-base font-serif font-bold text-stone-900 dark:text-stone-100">
-                Delete Media Asset?
+              <h3 className="text-base font-serif font-bold text-slate-900">
+                Delete image?
               </h3>
             </div>
 
-            <p className="text-xs text-stone-600 dark:text-stone-400">
+            <p className="text-xs text-slate-600">
               Are you sure you want to delete <span className="font-semibold">{deletingAsset.originalFilename}</span>?
               Media referenced by any published article cannot be deleted to preserve revision integrity.
             </p>
 
             {deleteError && (
-              <div className="mt-3 p-3 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 text-xs rounded-lg">
+              <div className="mt-3 p-3 bg-rose-50 text-rose-700 text-xs rounded-lg">
                 {deleteError}
               </div>
             )}
@@ -590,7 +541,7 @@ export default function MediaLibraryPage() {
               <button
                 type="button"
                 onClick={() => setDeletingAsset(null)}
-                className="px-4 py-2 text-xs font-medium text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"
+                className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-900"
               >
                 Cancel
               </button>
@@ -614,23 +565,23 @@ export default function MediaLibraryPage() {
           onClick={() => setViewingAsset(null)}
         >
           <div
-            className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl max-w-3xl w-full p-6 shadow-2xl overflow-hidden"
+            className="bg-white border border-slate-200 rounded-xl max-w-3xl w-full p-6 shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex justify-between items-center pb-3 border-b border-stone-200 dark:border-stone-800">
-              <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 truncate">
+            <div className="flex justify-between items-center pb-3 border-b border-slate-200">
+              <h3 className="text-sm font-bold text-slate-900 truncate">
                 {viewingAsset.originalFilename}
               </h3>
               <button
                 type="button"
                 onClick={() => setViewingAsset(null)}
-                className="text-stone-400 hover:text-stone-600 dark:hover:text-stone-200"
+                className="text-slate-400 hover:text-slate-600"
               >
                 <FaTimes />
               </button>
             </div>
 
-            <div className="mt-4 max-h-[60vh] overflow-hidden flex items-center justify-center bg-stone-100 dark:bg-stone-950 rounded-lg">
+            <div className="mt-4 max-h-[60vh] overflow-hidden flex items-center justify-center bg-slate-100 rounded-lg">
               <img
                 src={viewingAsset.variants?.large?.url || viewingAsset.publicUrl}
                 alt={viewingAsset.altText || viewingAsset.originalFilename}
@@ -638,11 +589,11 @@ export default function MediaLibraryPage() {
               />
             </div>
 
-            <div className="mt-4 text-xs space-y-1 text-stone-600 dark:text-stone-400">
-              <p><span className="font-semibold text-stone-900 dark:text-stone-200">Alt text:</span> {viewingAsset.altText || "(None)"}</p>
-              {viewingAsset.caption && <p><span className="font-semibold text-stone-900 dark:text-stone-200">Caption:</span> {viewingAsset.caption}</p>}
-              {viewingAsset.credit && <p><span className="font-semibold text-stone-900 dark:text-stone-200">Credit:</span> {viewingAsset.credit}</p>}
-              <p><span className="font-semibold text-stone-900 dark:text-stone-200">Dimensions:</span> {viewingAsset.width} × {viewingAsset.height} px ({formatBytes(viewingAsset.sizeBytes)})</p>
+            <div className="mt-4 text-xs space-y-1 text-slate-600">
+              <p><span className="font-semibold text-slate-900">Alt text:</span> {viewingAsset.altText || "(None)"}</p>
+              {viewingAsset.caption && <p><span className="font-semibold text-slate-900">Caption:</span> {viewingAsset.caption}</p>}
+              {viewingAsset.credit && <p><span className="font-semibold text-slate-900">Credit:</span> {viewingAsset.credit}</p>}
+              <p><span className="font-semibold text-slate-900">Dimensions:</span> {viewingAsset.width} × {viewingAsset.height} px ({formatBytes(viewingAsset.sizeBytes)})</p>
             </div>
           </div>
         </div>

@@ -60,7 +60,7 @@ export default function OrganizationProfile() {
   }
   const { organization, articles = [], publishedCount = 0 } = data;
   const isVerified = organization.verificationStatus === "VERIFIED";
-  const canonicalUrl = `https://www.8bloggen.com/organizations/${organization.slug}`;
+  const canonicalUrl = `https://8history.com/organizations/${organization.slug}`;
 
   // JSON-LD Organization & BreadcrumbList Schema
   const jsonLd = {
@@ -81,7 +81,7 @@ export default function OrganizationProfile() {
             "@type": "ListItem",
             "position": 1,
             "name": "Reference Home",
-            "item": "https://www.8bloggen.com/"
+            "item": "https://8history.com/"
           },
           {
             "@type": "ListItem",

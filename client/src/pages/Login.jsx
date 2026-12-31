@@ -135,7 +135,7 @@ export default function Login() {
     if (error) setError("");
   }
 
-  return <AccountForm onSubmit={handleSubmit} loading={loading} error={error} errorRef={errorSummaryRef}
+  return <AccountForm admin={/^\/admin\/login\/?$/i.test(location.pathname)} onSubmit={handleSubmit} loading={loading} error={error} errorRef={errorSummaryRef}
     fieldErrors={fieldErrors} fields={[
       { id: "email", name: "email", label: "Email address", type: "email", autoComplete: "email",
         inputRef: emailInputRef, value: email, onChange: value => updateField("email", setEmail, value) },

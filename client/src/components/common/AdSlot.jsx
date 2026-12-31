@@ -66,7 +66,8 @@ export default function AdSlot({
   if (!ad) return fallback;
 
   const disclosure = ad.disclosureLabel || "Advertisement";
-  const clickUrl = ad.clickUrl || `/api/public/ads/${ad.creativeId}/click`;
+  const clickPath = ad.clickUrl || `/api/public/ads/${ad.creativeId}/click`;
+  const clickUrl = clickPath + "?placement=" + encodeURIComponent(placement);
 
   if (variant === "sidebar") {
     return (

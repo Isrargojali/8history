@@ -310,6 +310,7 @@ class AdvertisingService {
     headline,
     body = "",
     destinationUrl,
+    blogId,
     mediaAssetId,
     altText = "",
     dimensions = {}
@@ -326,7 +327,16 @@ class AdvertisingService {
       }
     }
 
+    if (blogId) {
+      const Blog = require("../../models/Blog");
+      const story = await Blog.findById(blogId).select("title");
+      if (!story) throw new Error("This story is no longer available.");
+      destinationUrl = "/blogs/" + story._id;
+      headline = headline || story.title;
+    }
+
     validateCreativePayload({
+      blogId,
       type,
       headline,
       body,
@@ -347,6 +357,7 @@ class AdvertisingService {
       type,
       headline: validatePlainText(headline, "Headline"),
       body: body ? validatePlainText(body, "Body") : "",
+      blogId: blogId || undefined,
       destinationUrl: destinationUrl.trim(),
       mediaAssetId: mediaAssetId || undefined,
       altText: altText ? validatePlainText(altText, "Alt text") : "",
@@ -375,7 +386,12 @@ class AdvertisingService {
       throw new Error("Creative not found.");
     }
 
+    if (creative.blogId && updates.destinationUrl !== undefined && updates.destinationUrl !== creative.destinationUrl) {
+      throw new Error("A sponsored story must link to its original post.");
+    }
+
     validateCreativePayload({
+      blogId: creative.blogId,
       type: updates.type !== undefined ? updates.type : creative.type,
       headline: updates.headline !== undefined ? updates.headline : creative.headline,
       body: updates.body !== undefined ? updates.body : creative.body,

@@ -110,7 +110,7 @@ export default function OralSourceModal({
         <div className="mx-4 sm:mx-6 mt-4 p-3 rounded-lg bg-amber-50/70 border border-amber-200 flex items-start gap-2.5 text-xs text-amber-900">
           <FaInfoCircle className="mt-0.5 text-amber-700 shrink-0" aria-hidden="true" />
           <div>
-            <span className="font-semibold">Review Requirement:</span> Oral and local sources are valued firsthand documentation and require human review before publication.
+            An editor reviews oral sources before publication.
           </div>
         </div>
 

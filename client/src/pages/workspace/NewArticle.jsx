@@ -13,8 +13,6 @@ import {
   FaArrowLeft,
   FaCheckCircle,
   FaExclamationCircle,
-  FaBuilding,
-  FaUser,
   FaCamera,
   FaTimes,
   FaImage
@@ -59,12 +57,10 @@ export default function NewArticle() {
         setLoadingCategories(true);
         const data = await getCategories();
         setCategories(data);
-        if (data.length > 0 && !categoryId) {
-          setCategoryId(data[0]._id);
-        }
+        if (data.length) setCategoryId(current => current || data[0]._id);
       } catch (err) {
         console.error("Failed to fetch controlled categories:", err);
-        setErrorMessage("Unable to load category taxonomy. Please refresh.");
+        setErrorMessage("Could not load categories. Refresh to retry.");
       } finally {
         setLoadingCategories(false);
       }
@@ -83,7 +79,7 @@ export default function NewArticle() {
     }
 
     if (!categoryId) {
-      setErrorMessage("Please select a controlled category.");
+      setErrorMessage("Choose a category.");
       return;
     }
 
@@ -103,7 +99,7 @@ export default function NewArticle() {
       // Redirect to edit page with newly created draft ID
       const articleId = res.article?._id || res.article?.id;
       navigate(`/workspace/articles/${articleId}/edit`, {
-        state: { flashMessage: "Draft created successfully. You can continue writing anytime." }
+        state: { flashMessage: "Draft saved." }
       });
     } catch (err) {
       console.error("Failed to save draft:", err);
@@ -196,39 +192,19 @@ export default function NewArticle() {
 
         <div>
           <h1 className="text-2xl font-bold font-editorial text-slate-900">
-            Article Submitted for Review
+            Submitted for review
           </h1>
           <p className="text-sm text-slate-600 mt-2 max-w-lg mx-auto leading-relaxed">
-            Your article <strong className="text-slate-800 font-semibold">"{title}"</strong> has been submitted successfully to the editorial queue.
+            Our editors will review <strong>“{title}”</strong> and its sources.
           </p>
         </div>
 
-        <div className="p-5 rounded-xl border border-slate-200 bg-white text-left space-y-3 shadow-2xs">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            What Happens Next
-          </h2>
-          <ul className="text-xs text-slate-600 space-y-2">
-            <li className="flex items-start gap-2">
-              <span className="text-blue-600 font-bold">•</span>
-              <span><strong>Source Verification:</strong> Citations and oral testimonials are queued for editorial inspection.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-blue-600 font-bold">•</span>
-              <span><strong>Editorial Review:</strong> Content is checked for factual neutrality and regional reference guidelines.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-blue-600 font-bold">•</span>
-              <span><strong>Editable via Draft:</strong> If you need to make changes before approval, editing will safely return it to Draft status.</span>
-            </li>
-          </ul>
-        </div>
-
-        <div className="pt-2 flex justify-center gap-3">
+        <div className="pt-2 flex flex-wrap justify-center gap-3">
           <Link
             to="/workspace/articles"
             className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs"
           >
-            Back to My Articles
+            My stories
           </Link>
           <Link
             to="/workspace"
@@ -247,7 +223,8 @@ export default function NewArticle() {
     : { name: user?.name || "Personal Contributor", isOrg: false };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="space-y-5 max-w-5xl mx-auto">
+      <h1 className="sr-only">New story</h1>
       {/* Top Navigation & Status */}
       <div className="flex items-center justify-between">
         <Link
@@ -255,12 +232,12 @@ export default function NewArticle() {
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition"
         >
           <FaArrowLeft className="text-[10px]" />
-          <span>Back to Articles</span>
+          <span>My stories</span>
         </Link>
 
-        <span className="text-xs font-medium text-slate-500">
-          New Article Draft
-        </span>
+        <button type="button" className="home-button min-h-11 disabled:opacity-50" disabled={isSaving || isSubmitting} onClick={handleSaveDraft}>
+          {isSaving ? "Saving…" : "Save draft"}
+        </button>
       </div>
 
       {errorMessage && (
@@ -274,98 +251,34 @@ export default function NewArticle() {
 
       {/* Editor Page Structure per Part 7 */}
       <div className="space-y-6">
-        {/* Section 1: Title, Category, Summary & Publishing Identity */}
-        <section className="p-6 rounded-2xl bg-white border border-[#D8E0EA] shadow-2xs space-y-5">
-          {/* Publishing as Identity Control (Part 21) */}
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                Publishing Identity
-              </label>
-              <span className="text-[11px] text-slate-500">
-                Public attribution byline
-              </span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <label
-                className={`flex items-center gap-3 p-3 rounded-lg border text-xs cursor-pointer transition ${
-                  !selectedOrgId
-                    ? "border-blue-600 bg-white ring-1 ring-blue-600 shadow-2xs text-slate-900 font-semibold"
-                    : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="publishing-as"
-                  value=""
-                  checked={!selectedOrgId}
-                  onChange={() => setSelectedOrgId("")}
-                  className="text-blue-600 focus:ring-blue-500"
-                />
-                <FaUser className="text-slate-400 shrink-0" aria-hidden="true" />
-                <div className="min-w-0">
-                  <div className="font-semibold truncate">{user?.name || "Personal Contributor"}</div>
-                  <div className="text-[10px] text-slate-500">Personal byline</div>
-                </div>
-              </label>
-
-              {organizations.map((org) => {
-                const orgId = org._id || org.id;
-                const isSelected = selectedOrgId === orgId;
-                return (
-                  <label
-                    key={orgId}
-                    className={`flex items-center gap-3 p-3 rounded-lg border text-xs cursor-pointer transition ${
-                      isSelected
-                        ? "border-blue-600 bg-white ring-1 ring-blue-600 shadow-2xs text-slate-900 font-semibold"
-                        : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="publishing-as"
-                      value={orgId}
-                      checked={isSelected}
-                      onChange={() => setSelectedOrgId(orgId)}
-                      className="text-blue-600 focus:ring-blue-500"
-                    />
-                    <FaBuilding className="text-blue-500 shrink-0" aria-hidden="true" />
-                    <div className="min-w-0">
-                      <div className="font-semibold truncate">{org.name}</div>
-                      <div className="text-[10px] text-slate-500">
-                        {org.role || "Member"} • Organization byline
-                      </div>
-                    </div>
-                  </label>
-                );
-              })}
-            </div>
-            {selectedOrgId && (
-              <p className="text-[11px] text-slate-500 flex items-center gap-1.5 pt-1">
-                <span className="font-semibold text-slate-700">Transparency note:</span>
-                The article will carry the organization's public byline, while your account is securely recorded internally as the author.
-              </p>
-            )}
-          </div>
-
-          {/* Article Title (H1) */}
+        {/* Section 1: Title, Category, Summary & Publish as */}
+        <section className="p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-5">
+          {/* Article title */}
           <div>
             <label htmlFor="article-title" className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-              Article Title <span className="text-red-500">*</span>
+              Title <span className="text-red-500">*</span>
             </label>
             <input
               id="article-title"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Baltit Fort or Shina Language Dialectology"
+              placeholder="Give your story a title"
               className="w-full text-xl sm:text-2xl font-bold font-editorial text-slate-900 placeholder:text-slate-300 border-0 border-b border-slate-200 pb-2 focus:ring-0 focus:border-blue-600 transition outline-none"
-              autoFocus
             />
-            <p className="text-[11px] text-slate-400 mt-1">
-              Clear, specific encyclopedic subject title. Serves as the primary page H1.
-            </p>
+
           </div>
+
+          {organizations.length > 0 && (
+            <label className="flex items-center gap-3 text-sm font-medium">
+              Byline
+              <select className="min-h-11 flex-1 rounded-lg border border-slate-200 bg-white px-3"
+                name="publishing-as" value={selectedOrgId} onChange={event => setSelectedOrgId(event.target.value)}>
+                <option value="">{user?.name || "Personal"} · Personal</option>
+                {organizations.map(org => <option key={org._id || org.id} value={org._id || org.id}>{org.name} · Organization</option>)}
+              </select>
+            </label>
+          )}
 
           {/* Controlled Category Selection */}
           <CategorySelector
@@ -375,11 +288,21 @@ export default function NewArticle() {
             disabled={loadingCategories}
           />
 
+          <ArticleEditor
+            ref={editorRef}
+            content={contentHTML}
+            onChange={(html) => setContentHTML(html)}
+            onOpenMediaPicker={() => setMediaPickerMode("body")}
+          />
+          <AiAssistantPanel editorRef={editorRef} sources={sources} />
+        </section>
+
+        <section className="p-6 rounded-2xl bg-white border border-slate-200 space-y-5">
           {/* Summary / Lead Abstract */}
           <div>
             <div className="flex items-baseline justify-between mb-1">
               <label htmlFor="article-summary" className="block text-xs font-bold text-slate-700">
-                Article Summary / Abstract
+                Summary
               </label>
               <span className="text-[11px] text-slate-400">1–3 sentences</span>
             </div>
@@ -388,7 +311,7 @@ export default function NewArticle() {
               rows={2}
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
-              placeholder="Write 1–3 sentences explaining what this reference article covers, its regional context, and historical significance."
+              placeholder="What is your story about?"
               className="w-full p-3 text-xs sm:text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-800"
             />
           </div>
@@ -397,7 +320,7 @@ export default function NewArticle() {
           <div>
             <div className="flex items-baseline justify-between mb-1.5">
               <label className="block text-xs font-bold text-slate-700">
-                Article Cover Image (Optional)
+                Cover image (optional)
               </label>
               <span className="text-[11px] text-slate-400">Featured visual / header</span>
             </div>
@@ -443,39 +366,14 @@ export default function NewArticle() {
                 className="w-full py-4 border-2 border-dashed border-slate-300 hover:border-blue-400 rounded-lg flex items-center justify-center gap-2 text-xs font-semibold text-slate-600 hover:text-blue-600 hover:bg-white transition"
               >
                 <FaCamera className="text-slate-400 text-sm" />
-                <span>Add Cover Image</span>
+                <span>Add cover</span>
               </button>
             )}
           </div>
         </section>
 
-        {/* Section 2: Article Body Editor */}
-        <section className="p-6 rounded-2xl bg-white border border-[#D8E0EA] shadow-2xs space-y-3">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">
-                Article Body
-              </h2>
-              <p className="text-xs text-slate-500">
-                Structured reference documentation. Use H2 for major headings, H3 for subheadings.
-              </p>
-            </div>
-            <span className="text-[11px] text-slate-400 font-mono">
-              Max width: 820px
-            </span>
-          </div>
-
-          <ArticleEditor
-            ref={editorRef}
-            content={contentHTML}
-            onChange={(html) => setContentHTML(html)}
-            onOpenMediaPicker={() => setMediaPickerMode("body")}
-          />
-          <AiAssistantPanel editorRef={editorRef} sources={sources} />
-        </section>
-
         {/* Section 3: Sources & Evidence Management */}
-        <section className="p-6 rounded-2xl bg-white border border-[#D8E0EA] shadow-2xs">
+        <section className="p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs">
           <SourceList
             sources={sources}
             onChange={(newSources) => setSources(newSources)}
@@ -515,7 +413,7 @@ export default function NewArticle() {
           }}
           organizationId={selectedOrgId || null}
           filterUsageType={mediaPickerMode === "cover" ? "ARTICLE_COVER" : "ARTICLE_IMAGE"}
-          title={mediaPickerMode === "cover" ? "Select Article Cover Image" : "Insert Image into Article Body"}
+          title={mediaPickerMode === "cover" ? "Choose cover" : "Insert image"}
         />
       )}
     </div>

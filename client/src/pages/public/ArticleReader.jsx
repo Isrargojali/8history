@@ -4,14 +4,14 @@ import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { getPublicArticleBySlug } from "../../features/public/api/publicApi";
 import ArticleCard from "../../features/public/components/ArticleCard";
+import NotFound from "./NotFound";
 import SEO from "../../components/common/SEO";
 import AdSlot from "../../components/common/AdSlot";
 import { sanitizeRichHtml } from "../../utils/sanitizeHtml";
 import { resolveImageUrl } from "../../utils/imageUrl";
 import {
   FaUserCircle,
-  FaMicrophone,
-  FaArrowLeft
+  FaMicrophone
 } from "react-icons/fa";
 
 export default function ArticleReader() {
@@ -32,11 +32,7 @@ export default function ArticleReader() {
       } catch (err) {
         if (!active) return;
         console.error("Failed to load reference article:", err);
-        setError(
-          err.response?.status === 404
-            ? "Reference article not found or not yet approved for publication."
-            : "Failed to load reference article. Please try again."
-        );
+        setError(err.response?.status === 404 ? "missing" : "unavailable");
       } finally {
         if (active) setLoading(false);
       }
@@ -62,36 +58,10 @@ export default function ArticleReader() {
     );
   }
 
-  if (error || !article) {
-    return (
-      <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
-        <SEO
-          title="Article Not Found"
-          description="The requested reference article does not exist or has not been published."
-          noindex={true}
-          robots="noindex, nofollow"
-        />
-        <h1 className="font-editorial text-2xl font-semibold text-[#152033]">
-          Article Not Found
-        </h1>
-        <p className="text-xs text-[#667085] leading-relaxed">
-          {error || "The requested reference article does not exist or has not been published."}
-        </p>
-        <div className="pt-2">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-xs text-[#004c41] font-bold hover:underline"
-          >
-            <FaArrowLeft className="text-[10px]" />
-            <span>Return to Reference Catalog</span>
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  if (error || !article) return <NotFound subject="Article" temporary={error === "unavailable"} />;
 
   const { revision, category, contributor, organization, related = [] } = article;
-  const canonicalUrl = `https://www.8bloggen.com/articles/${article.slug}`;
+  const canonicalUrl = `https://8history.com/articles/${article.slug}`;
   const isOrgByline = article.publicBylineType === "organization" && organization;
   const authorName = isOrgByline ? organization.name : (contributor?.name || "Editorial Contributor");
   const authorId = contributor?._id || "";
@@ -116,12 +86,12 @@ export default function ArticleReader() {
     ? {
         "@type": "Organization",
         "name": organization.name,
-        "url": `https://www.8bloggen.com/organizations/${organization.slug}`
+        "url": `https://8history.com/organizations/${organization.slug}`
       }
     : {
         "@type": "Person",
         "name": authorName,
-        ...(contributor ? { "url": `https://www.8bloggen.com/contributors/${contributor.slug || contributor._id}` } : {})
+        ...(contributor ? { "url": `https://8history.com/contributors/${contributor.slug || contributor._id}` } : {})
       };
 
   // JSON-LD Article & BreadcrumbList Schema
@@ -138,10 +108,10 @@ export default function ArticleReader() {
         "publisher": {
           "@type": "Organization",
           "name": "8bloggen",
-          "url": "https://www.8bloggen.com",
+          "url": "https://8history.com",
           "logo": {
             "@type": "ImageObject",
-            "url": "https://www.8bloggen.com/assets/logo.png"
+            "url": "https://8history.com/logo.png"
           }
         },
         "mainEntityOfPage": {
@@ -157,13 +127,13 @@ export default function ArticleReader() {
             "@type": "ListItem",
             "position": 1,
             "name": "Reference Home",
-            "item": "https://www.8bloggen.com/"
+            "item": "https://8history.com/"
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": category?.name || "Reference",
-            "item": `https://www.8bloggen.com/category/${category?.slug || "places"}`
+            "item": `https://8history.com/category/${category?.slug || "places"}`
           },
           {
             "@type": "ListItem",

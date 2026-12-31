@@ -1,0 +1,84 @@
+.writer-shell {
+  --forest: #004c41;
+  --color-blue-50: #edf4ee;
+  --color-blue-100: #e0eee5;
+  --color-blue-200: #bdd7ca;
+  --color-blue-300: #95b8a8;
+  --color-blue-400: #498477;
+  --color-blue-500: #176757;
+  --color-blue-600: var(--forest);
+  --color-blue-700: #083e35;
+  --color-blue-800: #123e35;
+  --color-blue-900: #12231e;
+  --color-slate-50: #f5f8f4;
+  --color-slate-100: #edf4ee;
+  --color-slate-200: #d2ddd2;
+  --color-slate-300: #bbcfc3;
+  --color-slate-400: #617268;
+  --color-slate-500: #506274;
+  --color-slate-900: #172630;
+  background: #faf8f0;
+  min-height: 100dvh;
+  color: #172630;
+  font-family: Inter, system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.writer-wrap { width: min(1088px, 100% - 36px); margin-inline: auto; }
+.writer-bar { border-bottom: 1px solid #d2ddd2; }
+.writer-bar .writer-wrap, .writer-bar nav, .writer-switch {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.writer-bar .writer-wrap { min-height: 68px; font-size: 14px; }
+.writer-bar nav { gap: 4px; color: #506274; }
+.writer-bar nav a, .writer-dialog :is(a,button) {
+  display: flex; align-items: center; padding-inline: 12px; min-height: 44px; border-radius: 8px;
+}
+.writer-bar nav a:is(:hover,[aria-current]), .writer-dialog :is([aria-pressed=true],a:hover,button:hover) {
+  background: #e4eee7; color: var(--forest);
+}
+.writer-switch { max-width: 160px; min-width: 0; gap: 5px; min-height: 44px; }
+.writer-dialog { margin: auto; padding: 20px; width: min(380px, 100% - 32px); max-height: 85dvh; background: white; color: inherit; border-radius: 16px; }
+.writer-dialog::backdrop { background: #12231e66; }
+.writer-dialog > button { width: 100%; text-align: left; }
+.writer-page { padding-block: 32px 64px; }
+.writer-page h1, .writer-editor section > h2 {
+  font: 500 clamp(30px, 3vw, 40px)/1.15 "Source Serif 4", Georgia, serif;
+  letter-spacing: -.025em;
+}
+.writer-shell :is(button,select):not(:disabled) { cursor: pointer; }
+.writer-shell :is(button,a,input,textarea,select):focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
+.writer-page .text-xs { font-size: 13px; line-height: 1.5; }
+.writer-page :is(input,select,textarea) { max-width: 100%; min-width: 0; accent-color: var(--forest); }
+.writer-editor { max-width: 840px; }
+.writer-editor section > h2 { font-size: 26px; }
+.writer-editor input[id$="article-title"] { font-size: clamp(26px,4vw,38px); font-weight: 500; }
+.writer-editor input[id$="article-title"]::placeholder { color: #75847e; }
+.writer-editor .ProseMirror { font-size: 18px; line-height: 1.75; }
+.writer-editor .ProseMirror p:only-child:has(> br:only-child)::before {
+  content: "Start writing…"; float: left; height: 0; pointer-events: none; color: #617268;
+}
+.writer-editor .ProseMirror img { max-width: 100%; height: auto; }
+.writer-editor [role=toolbar] { flex-wrap: nowrap; overflow-x: auto; }
+.writer-editor [role=toolbar] > * { flex-shrink: 0; }
+.writer-editor [role=toolbar] button { min-width: 40px; min-height: 42px; }
+@media (max-width: 960px) {
+  .writer-bar .writer-wrap { flex-wrap: wrap; padding-block: 8px; gap: 6px; }
+  .writer-bar nav { order: 3; width: 100%; overflow-x: auto; font-size: 13px; }
+  .writer-bar nav a { padding-inline: 6px; white-space: nowrap; flex-shrink: 0; }
+  .writer-bar nav:has(a:nth-child(6)) { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .writer-bar nav:has(a:nth-child(6)) a { justify-content: center; }
+  .writer-switch { max-width: 25vw; }
+}
+@media (max-width: 639px) {
+  .writer-bar .home-button { padding: 9px 12px; min-height: 42px; }
+  .writer-bar .home-button svg { display: none; }
+  .writer-page { padding-block: 22px 44px; }
+  .writer-page .p-6 { padding: 16px; }
+  .writer-shell :is(input:not([type=checkbox],[type=radio]),select,textarea) { font-size: 16px; min-height: 44px; }
+  .writer-shell button { min-height: 44px; }
+  .writer-shell .writer-editor input[id$="article-title"] { font-size: 26px; }
+  .writer-editor [role=toolbar] { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 2px; padding: 4px; }
+  .writer-editor [role=toolbar] > span { display: none; }
+  .writer-editor [role=toolbar] button { min-width: 0; padding-inline: 0; }
+  .writer-editor .tiptap-content, .writer-editor .ProseMirror { min-height: 220px; }
+}

@@ -3,3 +3,6 @@ node_modules
 *.log
 uploads/*
 !uploads/.gitkeep
+.env*
+media-dev
+media

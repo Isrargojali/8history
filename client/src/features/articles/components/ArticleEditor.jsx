@@ -94,7 +94,6 @@ const ArticleEditor = forwardRef(function ArticleEditor(
     content = "",
     onChange,
     disabled = false,
-    placeholder = "Write the article body here... Use H2 and H3 to structure regional history, geography, or cultural documentation.",
     onOpenMediaPicker = null
   },
   ref
@@ -114,6 +113,7 @@ const ArticleEditor = forwardRef(function ArticleEditor(
     ],
     content,
     editable: !disabled,
+    editorProps: { attributes: { role: "textbox", "aria-label": "Story body", "aria-multiline": "true" } },
     onUpdate: ({ editor }) => {
       if (onChange) {
         onChange(editor.getHTML());

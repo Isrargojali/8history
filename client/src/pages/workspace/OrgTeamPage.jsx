@@ -142,9 +142,9 @@ export default function OrgTeamPage() {
               </span>
             )}
           </div>
-          <h1 className="text-xl font-bold text-slate-900 mt-1">Team & Publishing Members</h1>
+          <h1 className="text-xl font-bold text-slate-900 mt-1">Team</h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Manage contributors authorized to draft, edit, and publish under the institutional byline.
+            Manage members and publishing roles.
           </p>
         </div>
 

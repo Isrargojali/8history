@@ -206,7 +206,7 @@ async function probeWebSource(url, maxRedirects = 3) {
       timeout: 5000,
       headers: {
         Host: safetyCheck.parsedUrl.host,
-        "User-Agent": "8bloggen-SourceVerifier/1.0 (+https://www.8bloggen.com/verification)",
+        "User-Agent": "8bloggen-SourceVerifier/1.0 (+https://8history.com/verification)",
         Accept: "*/*"
       },
       // Pin outbound socket DNS lookup to the pre-validated IP to eliminate DNS rebinding (TOCTOU)

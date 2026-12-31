@@ -44,7 +44,6 @@ export default function AdminPlansPage() {
   // Modal States
   const [planModalOpen, setPlanModalOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState(null);
-  const [assignModalOpen, setAssignModalOpen] = useState(false);
 
   // Form State for Create/Edit Plan
   const [formData, setFormData] = useState({
@@ -62,7 +61,7 @@ export default function AdminPlansPage() {
     displayOrder: 1
   });
 
-  // Form State for Manual Plan Assignment
+  // Form State for Assign plan
   const [assignForm, setAssignForm] = useState({
     entityType: "USER",
     entityId: "",
@@ -191,7 +190,7 @@ export default function AdminPlansPage() {
     e.preventDefault();
     setAssignStatus({ loading: true, success: null, error: null });
     try {
-      const res = await assignAdminPlan({
+      await assignAdminPlan({
         entityType: assignForm.entityType,
         entityId: assignForm.entityId.trim(),
         planId: assignForm.planId,
@@ -216,20 +215,8 @@ export default function AdminPlansPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 font-ui">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              Subscription & Plan Management
-            </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
-              Admin Desk
-            </span>
-          </div>
-          <p className="text-sm text-slate-600 mt-1">
-            Configure platform plans, resource limits, manual entity assignments, and inspect the immutable audit log.
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-200">
+        <h1>Plans</h1>
 
         <div className="flex items-center gap-3">
           <button
@@ -243,7 +230,7 @@ export default function AdminPlansPage() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-2xs transition"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-[var(--admin-accent)] hover:bg-[var(--admin-accent-hover)] rounded-lg shadow-2xs transition"
           >
             <FaPlus className="text-xs" />
             Create Plan
@@ -253,7 +240,7 @@ export default function AdminPlansPage() {
 
       {error && (
         <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start gap-3">
-          <FaExclamationTriangle className="text-rose-500 mt-0.5 shrink-0" />
+          <FaExclamationTriangle className="text-rose-800 mt-0.5 shrink-0" />
           <div>{error}</div>
         </div>
       )}
@@ -265,33 +252,33 @@ export default function AdminPlansPage() {
           onClick={() => setActiveTab("plans")}
           className={`pb-3 text-sm font-bold border-b-2 transition ${
             activeTab === "plans"
-              ? "border-indigo-600 text-indigo-600"
+              ? "border-[var(--admin-accent)] text-[var(--admin-accent)]"
               : "border-transparent text-slate-500 hover:text-slate-800"
           }`}
         >
-          Configured Plans ({plans.length})
+          Plans ({plans.length})
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("assign")}
           className={`pb-3 text-sm font-bold border-b-2 transition ${
             activeTab === "assign"
-              ? "border-indigo-600 text-indigo-600"
+              ? "border-[var(--admin-accent)] text-[var(--admin-accent)]"
               : "border-transparent text-slate-500 hover:text-slate-800"
           }`}
         >
-          Manual Plan Assignment
+          Assign plan
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("events")}
           className={`pb-3 text-sm font-bold border-b-2 transition ${
             activeTab === "events"
-              ? "border-indigo-600 text-indigo-600"
+              ? "border-[var(--admin-accent)] text-[var(--admin-accent)]"
               : "border-transparent text-slate-500 hover:text-slate-800"
           }`}
         >
-          Audit History ({events.length})
+          History ({events.length})
         </button>
       </div>
 
@@ -299,6 +286,8 @@ export default function AdminPlansPage() {
       {activeTab === "plans" && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {loading && <p role="status">Loading plans…</p>}
+            {!loading && !error && !plans.length && <p className="col-span-full rounded-xl border border-[#d2ddd2] bg-white p-6 text-sm text-[#506274]">No plans yet. Create a plan to set publishing limits.</p>}
             {plans.map((p) => (
               <div
                 key={p._id}
@@ -329,7 +318,7 @@ export default function AdminPlansPage() {
                   </div>
 
                   <h3 className="text-lg font-bold text-slate-900">{p.name}</h3>
-                  <div className="text-xs text-slate-400 font-mono mt-0.5">{p.slug}</div>
+                  <div className="text-xs text-slate-600 mt-0.5">{p.slug}</div>
 
                   <div className="mt-4 pt-3 border-t border-slate-100 text-sm font-bold text-slate-800">
                     {p.price === 0 ? "Free / Pilot" : `${p.currency || "PKR"} ${p.price}`}
@@ -426,7 +415,7 @@ export default function AdminPlansPage() {
           <div className="mb-6 pb-4 border-b border-slate-100">
             <h3 className="text-base font-bold text-slate-900">Manually Assign Plan</h3>
             <p className="text-xs text-slate-500 mt-1">
-              Override or set the plan for any individual contributor or organization. This action creates an immutable audit event in the platform logs.
+              Plan changes are recorded in the audit log.
             </p>
           </div>
 
@@ -484,7 +473,7 @@ export default function AdminPlansPage() {
                 placeholder={assignForm.entityType === "USER" ? "e.g. 64b..." : "e.g. 65a..."}
                 value={assignForm.entityId}
                 onChange={(e) => setAssignForm({ ...assignForm, entityId: e.target.value })}
-                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 font-mono"
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-[var(--admin-selected)]0 font-mono"
               />
             </div>
 
@@ -496,7 +485,7 @@ export default function AdminPlansPage() {
                 required
                 value={assignForm.planId}
                 onChange={(e) => setAssignForm({ ...assignForm, planId: e.target.value })}
-                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-[var(--admin-selected)]0"
               >
                 <option value="">-- Select Active Plan --</option>
                 {plans
@@ -520,7 +509,7 @@ export default function AdminPlansPage() {
                 placeholder="e.g. Pilot cohort onboarding / Manual quota increase"
                 value={assignForm.reason}
                 onChange={(e) => setAssignForm({ ...assignForm, reason: e.target.value })}
-                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-[var(--admin-selected)]0"
               />
             </div>
 
@@ -528,9 +517,9 @@ export default function AdminPlansPage() {
               <button
                 type="submit"
                 disabled={assignStatus.loading}
-                className="px-5 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-2xs transition disabled:opacity-50"
+                className="px-5 py-2.5 text-xs font-bold text-white bg-[var(--admin-accent)] hover:bg-[var(--admin-accent-hover)] rounded-lg shadow-2xs transition disabled:opacity-50"
               >
-                {assignStatus.loading ? "Assigning Plan..." : "Execute Plan Assignment"}
+                {assignStatus.loading ? "Assigning Plan..." : "Assign plan"}
               </button>
             </div>
           </form>
@@ -546,7 +535,7 @@ export default function AdminPlansPage() {
           </div>
 
           {events.length === 0 ? (
-            <div className="py-12 text-center text-xs text-slate-400">
+            <div className="py-12 text-center text-xs text-slate-600">
               No subscription events recorded yet.
             </div>
           ) : (
@@ -566,15 +555,15 @@ export default function AdminPlansPage() {
                 <tbody className="divide-y divide-slate-100">
                   {events.map((evt) => (
                     <tr key={evt._id} className="hover:bg-slate-50 transition">
-                      <td className="px-4 py-3 font-mono text-slate-500 whitespace-nowrap">
+                      <td className="px-4 py-3 text-slate-500 whitespace-nowrap">
                         {new Date(evt.createdAt).toLocaleString()}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <span className="px-2 py-0.5 rounded font-bold text-[10px] bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        <span className="px-2 py-0.5 rounded font-bold text-[10px] bg-[var(--admin-selected)] text-[var(--admin-accent-hover)] border border-[var(--admin-border)]">
                           {evt.action}
                         </span>
                       </td>
-                      <td className="px-4 py-3 font-mono whitespace-nowrap">
+                      <td className="px-4 py-3 whitespace-nowrap">
                         <span className="font-semibold text-slate-800">{evt.entityType}:</span>{" "}
                         {String(evt.entityId).substring(0, 10)}...
                       </td>
@@ -752,7 +741,7 @@ export default function AdminPlansPage() {
                   type="text"
                   value={formData.features}
                   onChange={(e) => setFormData({ ...formData, features: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono text-[11px]"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-[11px]"
                   placeholder="BASIC_PUBLISHING, ADVANCED_MEDIA"
                 />
               </div>
@@ -767,7 +756,7 @@ export default function AdminPlansPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition"
+                  className="px-5 py-2 font-bold text-white bg-[var(--admin-accent)] hover:bg-[var(--admin-accent-hover)] rounded-lg transition"
                 >
                   {editingPlan ? "Save Changes" : "Create Plan"}
                 </button>

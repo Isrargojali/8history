@@ -99,8 +99,8 @@ describe("Phase 10.14.1 — Final Production Consistency Remediation Suite", () 
       PORT: "5000",
       MONGO_URI: "mongodb://localhost:27017/8bloggen",
       JWT_SECRET: "strong_production_secret_32_characters_long",
-      ALLOWED_ORIGINS: "https://www.8bloggen.com",
-      SITE_URL: "https://www.8bloggen.com",
+      ALLOWED_ORIGINS: "https://8history.com",
+      SITE_URL: "https://8history.com",
       MEDIA_STORAGE_PROVIDER: "local"
     };
 
@@ -118,8 +118,8 @@ describe("Phase 10.14.1 — Final Production Consistency Remediation Suite", () 
       PORT: "5000",
       MONGO_URI: "mongodb://localhost:27017/8bloggen",
       JWT_SECRET: "strong_production_secret_32_characters_long",
-      ALLOWED_ORIGINS: "https://www.8bloggen.com",
-      SITE_URL: "https://www.8bloggen.com",
+      ALLOWED_ORIGINS: "https://8history.com",
+      SITE_URL: "https://8history.com",
       MEDIA_STORAGE_PROVIDER: "memory"
     };
 
@@ -204,26 +204,26 @@ describe("Phase 10.14.2 — Canonical Domain & Production Naming Finalization Su
   const { CANONICAL_HOST } = require("../config/site");
   const { buildCanonicalUrl, buildArticleSeo } = require("../utils/seoMeta");
 
-  it("verifies canonical host defaults to https://www.8bloggen.com", () => {
-    assert.strictEqual(CANONICAL_HOST, "https://www.8bloggen.com");
+  it("verifies canonical host defaults to https://8history.com", () => {
+    assert.strictEqual(CANONICAL_HOST, "https://8history.com");
   });
 
-  it("verifies buildCanonicalUrl generates normalized canonical URLs with https://www.8bloggen.com", () => {
-    assert.strictEqual(buildCanonicalUrl("/"), "https://www.8bloggen.com/");
-    assert.strictEqual(buildCanonicalUrl("/about"), "https://www.8bloggen.com/about");
-    assert.strictEqual(buildCanonicalUrl("/contact"), "https://www.8bloggen.com/contact");
-    assert.strictEqual(buildCanonicalUrl("articles/history-gilgit"), "https://www.8bloggen.com/articles/history-gilgit");
-    assert.strictEqual(buildCanonicalUrl("/category/geography-places"), "https://www.8bloggen.com/category/geography-places");
+  it("verifies buildCanonicalUrl generates normalized canonical URLs with https://8history.com", () => {
+    assert.strictEqual(buildCanonicalUrl("/"), "https://8history.com/");
+    assert.strictEqual(buildCanonicalUrl("/about"), "https://8history.com/about");
+    assert.strictEqual(buildCanonicalUrl("/contact"), "https://8history.com/contact");
+    assert.strictEqual(buildCanonicalUrl("articles/history-gilgit"), "https://8history.com/articles/history-gilgit");
+    assert.strictEqual(buildCanonicalUrl("/category/geography-places"), "https://8history.com/category/geography-places");
   });
 
   it("verifies root /sitemap.xml and /robots.txt emit canonical www host", async () => {
     const sitemapRes = await request(app).get("/sitemap.xml");
     assert.strictEqual(sitemapRes.status, 200);
-    assert.ok(sitemapRes.text.includes("<loc>https://www.8bloggen.com/</loc>"));
+    assert.ok(sitemapRes.text.includes("<loc>https://8history.com/</loc>"));
 
     const robotsRes = await request(app).get("/robots.txt");
     assert.strictEqual(robotsRes.status, 200);
-    assert.ok(robotsRes.text.includes("Sitemap: https://www.8bloggen.com/sitemap.xml"));
+    assert.ok(robotsRes.text.includes("Sitemap: https://8history.com/sitemap.xml"));
   });
 
   it("verifies OpenGraph and JSON-LD metadata use canonical www host", () => {
@@ -235,14 +235,14 @@ describe("Phase 10.14.2 — Canonical Domain & Production Naming Finalization Su
       }
     };
     const seo = buildArticleSeo(mockArticle);
-    assert.strictEqual(seo.canonicalUrl, "https://www.8bloggen.com/articles/karakoram-highway-history");
+    assert.strictEqual(seo.canonicalUrl, "https://8history.com/articles/karakoram-highway-history");
     const { renderMetaTags } = require("../utils/seoMeta");
     const metaHtml = renderMetaTags(seo);
-    assert.ok(metaHtml.includes('<meta property="og:url" content="https://www.8bloggen.com/articles/karakoram-highway-history">'));
+    assert.ok(metaHtml.includes('<meta property="og:url" content="https://8history.com/articles/karakoram-highway-history">'));
     assert.ok(seo.jsonLd["@graph"]);
     const articleNode = seo.jsonLd["@graph"].find((n) => n["@type"] === "Article");
     assert.ok(articleNode);
-    assert.strictEqual(articleNode.mainEntityOfPage["@id"], "https://www.8bloggen.com/articles/karakoram-highway-history");
+    assert.strictEqual(articleNode.mainEntityOfPage["@id"], "https://8history.com/articles/karakoram-highway-history");
   });
 
   it("verifies production CORS configuration parses both www and apex origins", () => {
@@ -251,8 +251,8 @@ describe("Phase 10.14.2 — Canonical Domain & Production Naming Finalization Su
       PORT: "5000",
       MONGO_URI: "mongodb://localhost:27017/8bloggen",
       JWT_SECRET: "strong_production_secret_32_characters_long",
-      ALLOWED_ORIGINS: "https://www.8bloggen.com,https://8bloggen.com",
-      SITE_URL: "https://www.8bloggen.com",
+      ALLOWED_ORIGINS: "https://8history.com,https://www.8history.com",
+      SITE_URL: "https://8history.com",
       MEDIA_STORAGE_PROVIDER: "r2",
       R2_ACCOUNT_ID: "test-account",
       R2_ACCESS_KEY_ID: "test-key",
@@ -263,9 +263,9 @@ describe("Phase 10.14.2 — Canonical Domain & Production Naming Finalization Su
 
     const result = validateEnv(prodEnv);
     assert.strictEqual(result.isValid, true);
-    assert.strictEqual(result.config.cors.allowedOrigins.includes("https://www.8bloggen.com"), true);
-    assert.strictEqual(result.config.cors.allowedOrigins.includes("https://8bloggen.com"), true);
-    assert.strictEqual(result.config.public.siteUrl, "https://www.8bloggen.com");
+    assert.strictEqual(result.config.cors.allowedOrigins.includes("https://8history.com"), true);
+    assert.strictEqual(result.config.cors.allowedOrigins.includes("https://www.8history.com"), true);
+    assert.strictEqual(result.config.public.siteUrl, "https://8history.com");
   });
 
   it("verifies R2 media public CDN host is media.8bloggen.com independent of site host", () => {
@@ -274,8 +274,8 @@ describe("Phase 10.14.2 — Canonical Domain & Production Naming Finalization Su
       PORT: "5000",
       MONGO_URI: "mongodb://localhost:27017/8bloggen",
       JWT_SECRET: "strong_production_secret_32_characters_long",
-      ALLOWED_ORIGINS: "https://www.8bloggen.com",
-      SITE_URL: "https://www.8bloggen.com",
+      ALLOWED_ORIGINS: "https://8history.com",
+      SITE_URL: "https://8history.com",
       MEDIA_STORAGE_PROVIDER: "r2",
       R2_ACCOUNT_ID: "test-account",
       R2_ACCESS_KEY_ID: "test-key",
